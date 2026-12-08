@@ -14,10 +14,16 @@ HumanRoom/**/Compile.ic
 HumanRoom/**/CONTROLLER.err
 HumanRoom/**/Breakpoints.lst
 
-# Local secrets & runtime RAG uploads (NEVER commit)
+# Local secrets & runtime RAG/Ops data (NEVER commit)
 llm_config.json
 **/llm_config.json
 **/custom_docs/
+*.sqlite
+*.sqlite-*
+**/ops_historian.sqlite*
+**/job_queue.json
+**/ops_telemetry.json
+**/audit_log.json
 
 # Local scratch & OS/editor noise
 .scratch/

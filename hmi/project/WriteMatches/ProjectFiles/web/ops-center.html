@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>07 运维中心 · Micro850 Optix V5.0</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: "Inter", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background: #F1F4F8; color: #1E293B; font-size: 12px;
+    }
+    .app { display: flex; flex-direction: column; width: 100%; height: 100%; gap: 8px; }
+    .subbar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #FFF; border: 1px solid #DCE3EC; border-radius: 8px; padding: 5px 8px; height: 38px;
+    }
+    .tabs { display: flex; gap: 6px; }
+    .tab {
+      border: 1px solid #DCE3EC; background: #F6F8FB; color: #475569;
+      border-radius: 6px; padding: 4px 12px; font-weight: 700; cursor: pointer; font-size: 11px;
+    }
+    .tab.active { background: #3B6E9C; color: #FFF; border-color: #3B6E9C; }
+    .sys-pill { font-size: 11px; font-weight: 700; color: #2F7D63; }
+    .body { flex: 1; display: flex; gap: 10px; min-height: 0; }
+    .pane-main {
+      flex: 1.55; background: #FFF; border: 1px solid #DCE3EC; border-radius: 10px;
+      padding: 10px 12px; display: flex; flex-direction: column; min-height: 0;
+    }
+    .pane-side {
+      flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0;
+    }
+    .card {
+      background: #FFF; border: 1px solid #DCE3EC; border-radius: 10px; padding: 10px 12px;
+    }
+    .card h3, .pane-main h3 { font-size: 12.5px; font-weight: 700; margin-bottom: 8px; color: #0F172A; }
+    .scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
+    .alm-row {
+      display: grid; grid-template-columns: 36px 1fr 112px 72px 76px; align-items: center; gap: 8px;
+      padding: 7px 8px; border-radius: 7px; border: 1px solid #DCE3EC; background: #F8FAFC;
+    }
+    .alm-row.active-high { background: #FDECEC; border-color: #E5B4B4; }
+    .alm-row.active-mid  { background: #FAF3E6; border-color: #E6CFA3; }
+    .sev { text-align: center; font-size: 10px; font-weight: 700; color: #FFF; border-radius: 5px; padding: 2px 0; background: #64748B; }
+    .sev.high { background: #C44D4D; }
+    .sev.mid  { background: #A67328; }
+    .sev.low  { background: #3B6E9C; }
+    .btn {
+      border: 1px solid #DCE3EC; background: #FFF; color: #334155;
+      border-radius: 6px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .btn:hover { background: #F1F5F9; }
+    .btn.primary { background: #3B6E9C; color: #FFF; border-color: #3B6E9C; }
+    .btn.green { background: #E7F4EE; color: #2F7D63; border-color: #A8D5C2; }
+    .btn.red { background: #FDECEC; color: #C44D4D; border-color: #E5B4B4; }
+    .btn.amber { background: #FAF3E6; color: #A67328; border-color: #E6CFA3; }
+    .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+    .kpi { border-radius: 8px; border: 1px solid #DCE3EC; background: #F6F8FB; padding: 8px; text-align: center; }
+    .kpi.green { background: #E7F4EE; border-color: #A8D5C2; color: #2F7D63; }
+    .kpi.amber { background: #FAF3E6; border-color: #E6CFA3; color: #A67328; }
+    .kpi .val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+    .bar-bg { width: 100%; height: 9px; background: #E2E8F0; border-radius: 5px; overflow: hidden; margin: 5px 0 8px; }
+    .bar-fg { height: 100%; background: #3B6E9C; transition: width .3s; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th, td { padding: 6px 6px; border-bottom: 1px solid #EEF2F7; text-align: left; }
+    th { background: #EEF2F7; color: #475569; font-weight: 700; position: sticky; top: 0; }
+    .hidden { display: none !important; }
+    .muted { color: #64748B; font-size: 10px; }
+    .toast { font-size: 11px; color: #2F7D63; font-weight: 700; margin-top: 4px; min-height: 16px; }
+    .form-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .form-row input, .form-row select {
+      border: 1px solid #CBD5E1; border-radius: 6px; padding: 4px 8px; font-size: 11px; flex: 1;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="subbar">
+    <div class="tabs">
+      <button class="tab active" data-tab="alarms" id="t-alarms">① 实时 / 历史报警 (8)</button>
+      <button class="tab" data-tab="recipes" id="t-recipes">② 配方 &amp; 作业历史</button>
+      <button class="tab" data-tab="audit" id="t-audit">③ 操作审计日志</button>
+      <button class="tab" data-tab="system" id="t-system">④ 系统 / OPC UA / 演练</button>
+    </div>
+    <div class="sys-pill" id="sys-pill">● SQLite 在线 · OPC UA :4840 · 心跳正常</div>
+  </div>
+
+  <div class="body">
+    <div class="pane-main">
+      <!-- Sub-tab 1: Alarms -->
+      <div id="view-alarms" style="display:flex;flex-direction:column;height:100%;">
+        <h3 id="h-alarms">实时与历史工业报警（Optix Native Alarms · 一键问 RAG 诊断）</h3>
+        <div class="scroll" id="alarm-list"></div>
+        <div class="actions">
+          <button class="btn green" id="btn-ack-all">✓ 确认全部报警</button>
+          <button class="btn" id="btn-reset-pen">↻ 已换新笔 · 里程归零</button>
+          <button class="btn" id="btn-export-csv">导出作业 CSV</button>
+        </div>
+      </div>
+
+      <!-- Sub-tab 2: Recipes & Jobs -->
+      <div id="view-recipes" class="hidden" style="display:flex;flex-direction:column;height:100%;gap:8px;">
+        <h3>工艺配方库（一键应用 · Engineer 可保存）</h3>
+        <div id="recipe-list" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        <h3 style="margin-top:4px;">SQLite 作业历史明细</h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>时间</th><th>角色</th><th>作业</th><th>节点/笔</th><th>里程</th><th>结果</th></tr></thead>
+            <tbody id="job-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub-tab 3: Audit Log -->
+      <div id="view-audit" class="hidden" style="display:flex;flex-direction:column;height:100%;">
+        <h3>操作审计日志（参数 / AI 下发 / 报警确认 / 权限变更）</h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>时间</th><th>角色</th><th>动作</th><th>明细</th></tr></thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub-tab 4: System / RBAC / Fault Injection -->
+      <div id="view-system" class="hidden" style="display:flex;flex-direction:column;height:100%;gap:10px;">
+        <h3>三级权限切换（RBAC：Operator 免密 / Engineer、Admin 需 PIN）</h3>
+        <div class="form-row">
+          <select id="sel-role">
+            <option value="Operator">Operator（操作员 · 默认免密）</option>
+            <option value="Engineer">Engineer（工艺工程师 · 需 PIN）</option>
+            <option value="Admin">Admin（系统管理员 · 需 PIN）</option>
+          </select>
+          <input id="inp-pin" type="password" placeholder="PIN (Operator 留空)" autocomplete="off" />
+          <button class="btn primary" id="btn-switch-role">切换角色</button>
+        </div>
+        <h3>CNC 生产运行控制（Web 受控窄写 · ADR-0012：白名单 + 角色 + 状态闸门）</h3>
+        <div class="actions" style="margin-top:0;">
+          <button class="btn amber" id="btn-toggle-hold">⏸ 暂停 / 续写 (Hold)</button>
+          <button class="btn" id="btn-toggle-dry">空跑验证 (Dry Run)</button>
+          <button class="btn" id="btn-toggle-step">单步模式 (Single-Block)</button>
+          <button class="btn" id="btn-toggle-lang">切换 中 / EN</button>
+        </div>
+        <h3>安全与 OPC UA 状态</h3>
+        <div class="muted" id="sec-detail" style="line-height:1.7;">
+          OPC UA Server：opc.tcp://127.0.0.1:4840（发布 Model/PLC_Interface 与 Model/UI_State）<br/>
+          密钥安全：llm_config.json 已启用 Windows DPAPI 加密；127.0.0.1:8765 对 POST 请求执行同源（Origin）校验。<br/>
+          Web 写 PLC 仅限白名单（暂停/空跑/单步/配方参数/演练），每次放行与拒绝均写入审计日志。
+        </div>
+      </div>
+    </div>
+
+    <!-- Right KPI & Fault Injection Column -->
+    <div class="pane-side">
+      <div class="card">
+        <h3>运维统计与笔芯耗材（SQLite Historian）</h3>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="muted">累计作业</div><div class="val" id="k-jobs">0</div></div>
+          <div class="kpi green"><div class="muted">稼动率 OEE</div><div class="val" id="k-oee">0%</div></div>
+          <div class="kpi amber"><div class="muted">笔芯寿命</div><div class="val" id="k-life">100%</div></div>
+        </div>
+        <div class="muted" id="k-mileage">笔芯耗材里程：0 / 5000 mm（0 笔）</div>
+        <div class="bar-bg"><div class="bar-fg" id="k-bar" style="width:0%;"></div></div>
+        <div class="muted" id="k-recipe">当前工艺配方：-</div>
+      </div>
+
+      <div class="card" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <h3>F5 故障演练注入 &amp; 快捷操作</h3>
+          <div class="grid2">
+            <button class="btn red" id="btn-inj-comm">⚡ 注入/恢复 通信断线<br/><span class="muted">ALM-04 看门狗</span></button>
+            <button class="btn amber" id="btn-inj-axis">⚡ 注入/恢复 轴报错<br/><span class="muted">ALM-02 ErrID</span></button>
+          </div>
+        </div>
+        <div class="toast" id="ops-toast"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="./ops-center.js"></script>
+</body>
+</html>

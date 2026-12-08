@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="600" viewBox="0 0 1024 600">
+  <rect x="0.5" y="0.5" width="1023" height="599" rx="10" fill="#F1F4F8" stroke="#DCE3EC" stroke-width="1"/>
+  <!-- Top Header -->
+  <rect x="1" y="1" width="1022" height="55" rx="9" fill="#FFFFFF"/>
+  <line x1="1" y1="56" x2="1023" y2="56" stroke="#DCE3EC" stroke-width="1"/>
+  <rect x="18" y="14" width="28" height="28" rx="6" fill="#3B6E9C"/>
+  <text x="32" y="33" font-family="Inter, Microsoft YaHei" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">M8</text>
+  <text x="56" y="34" font-family="Inter, Microsoft YaHei" font-size="15.5" font-weight="700" fill="#1E293B">运维中心 · 报警 / 配方 / 历史 / 权限</text>
+  <!-- Global Alarm Badge -->
+  <rect x="358" y="15" width="136" height="26" rx="13" fill="#FAF3E6" stroke="#E6CFA3" stroke-width="1"/>
+  <circle cx="372" cy="28" r="4" fill="#A67328"/>
+  <text x="382" y="32" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#A67328">2 条活动报警</text>
+  <!-- Role Badge -->
+  <rect x="504" y="15" width="144" height="26" rx="13" fill="#EAF1F8" stroke="#B8D0E6" stroke-width="1"/>
+  <text x="576" y="32" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#244A6E" text-anchor="middle">Operator · 默认免密</text>
+  <!-- Language Toggle -->
+  <rect x="658" y="15" width="70" height="26" rx="13" fill="#F6F8FB" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="693" y="32" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#334155" text-anchor="middle">中 / EN</text>
+  <!-- Cycle Stop Button (IEC 60204-1 compliant) -->
+  <rect x="838" y="11" width="168" height="34" rx="7" fill="#C44D4D" stroke="#9E3838" stroke-width="1"/>
+  <text x="922" y="33" font-family="Inter, Microsoft YaHei" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">软中止 STOP (DI-21)</text>
+
+  <!-- Sub-Tab Bar (4 sub-tabs) -->
+  <rect x="18" y="66" width="988" height="36" rx="8" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <rect x="24" y="71" width="150" height="26" rx="6" fill="#3B6E9C"/>
+  <text x="99" y="88" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">① 实时 / 历史报警 (8)</text>
+  <rect x="180" y="71" width="146" height="26" rx="6" fill="#F6F8FB" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="253" y="88" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#475569" text-anchor="middle">② 配方 &amp; 作业历史</text>
+  <rect x="332" y="71" width="128" height="26" rx="6" fill="#F6F8FB" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="396" y="88" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#475569" text-anchor="middle">③ 操作审计日志</text>
+  <rect x="466" y="71" width="156" height="26" rx="6" fill="#F6F8FB" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="544" y="88" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#475569" text-anchor="middle">④ 系统 / OPC UA / 演练</text>
+  <text x="994" y="88" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#2F7D63" text-anchor="end">● SQLite 在线 · OPC UA :4840 · 心跳正常</text>
+
+  <!-- Left Card: Native Optix Alarms + One-Click Ask RAG -->
+  <rect x="18" y="110" width="612" height="426" rx="10" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="34" y="135" font-family="Inter, Microsoft YaHei" font-size="13" font-weight="700" fill="#1E293B">实时与历史工业报警（Optix Native Alarms · 支持一键问 RAG）</text>
+  <!-- Table Header -->
+  <rect x="32" y="148" width="584" height="28" rx="6" fill="#EEF2F7"/>
+  <text x="56" y="166" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#475569" text-anchor="middle">级别</text>
+  <text x="100" y="166" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#475569">报警编号与名称</text>
+  <text x="330" y="166" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#475569">触发源</text>
+  <text x="444" y="166" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#475569">状态</text>
+  <text x="554" y="166" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#475569" text-anchor="middle">闭环诊断</text>
+
+  <!-- Alarm Row 1 -->
+  <rect x="32" y="182" width="584" height="46" rx="7" fill="#FDECEC" stroke="#E5B4B4" stroke-width="1"/>
+  <rect x="40" y="195" width="32" height="20" rx="5" fill="#C44D4D"/>
+  <text x="56" y="209" font-family="Inter, Microsoft YaHei" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">高</text>
+  <text x="84" y="201" font-family="Inter, Microsoft YaHei" font-size="11.5" font-weight="700" fill="#1E293B">ALM-04 PLC↔HMI 通信看门狗超时</text>
+  <text x="84" y="218" font-family="Inter, Microsoft YaHei" font-size="9.5" fill="#64748B">13:48:12 · 已强制清零点动位并进入安全态</text>
+  <text x="330" y="209" font-family="Consolas, monospace" font-size="10.5" fill="#9E3838">HMI_CommLost</text>
+  <text x="444" y="209" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#C44D4D">活动·未确认</text>
+  <rect x="516" y="192" width="90" height="26" rx="6" fill="#3B6E9C"/>
+  <text x="561" y="209" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">🔍 问 RAG</text>
+
+  <!-- Alarm Row 2 -->
+  <rect x="32" y="236" width="584" height="46" rx="7" fill="#FAF3E6" stroke="#E6CFA3" stroke-width="1"/>
+  <rect x="40" y="249" width="32" height="20" rx="5" fill="#A67328"/>
+  <text x="56" y="263" font-family="Inter, Microsoft YaHei" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">中</text>
+  <text x="84" y="255" font-family="Inter, Microsoft YaHei" font-size="11.5" font-weight="700" fill="#1E293B">ALM-08 笔芯耗材寿命预警</text>
+  <text x="84" y="272" font-family="Inter, Microsoft YaHei" font-size="9.5" fill="#64748B">累计落笔里程 5,120 / 5,000 mm · 建议更换笔芯</text>
+  <text x="330" y="263" font-family="Consolas, monospace" font-size="10.5" fill="#A67328">PenMileage</text>
+  <text x="444" y="263" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#A67328">活动·已提示</text>
+  <rect x="516" y="246" width="90" height="26" rx="6" fill="#3B6E9C"/>
+  <text x="561" y="263" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">🔍 问 RAG</text>
+
+  <!-- Alarm Row 3 -->
+  <rect x="32" y="290" width="584" height="46" rx="7" fill="#F8FAFC" stroke="#DCE3EC" stroke-width="1"/>
+  <rect x="40" y="303" width="32" height="20" rx="5" fill="#64748B"/>
+  <text x="56" y="317" font-family="Inter, Microsoft YaHei" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">高</text>
+  <text x="84" y="309" font-family="Inter, Microsoft YaHei" font-size="11.5" font-weight="700" fill="#334155">ALM-02 三轴伺服/PTO 报错 (Axis1_ErrID)</text>
+  <text x="84" y="326" font-family="Inter, Microsoft YaHei" font-size="9.5" fill="#64748B">13:20:05 · 历史演练记录 · ErrorID 已清零</text>
+  <text x="330" y="317" font-family="Consolas, monospace" font-size="10.5" fill="#475569">HMI_ErrID1..3</text>
+  <text x="444" y="317" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#2F7D63">已恢复</text>
+  <rect x="516" y="300" width="90" height="26" rx="6" fill="#EAF1F8" stroke="#B8D0E6" stroke-width="1"/>
+  <text x="561" y="317" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#244A6E" text-anchor="middle">🔍 问 RAG</text>
+
+  <!-- Alarm Row 4 -->
+  <rect x="32" y="344" width="584" height="46" rx="7" fill="#F8FAFC" stroke="#DCE3EC" stroke-width="1"/>
+  <rect x="40" y="357" width="32" height="20" rx="5" fill="#64748B"/>
+  <text x="56" y="371" font-family="Inter, Microsoft YaHei" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">中</text>
+  <text x="84" y="363" font-family="Inter, Microsoft YaHei" font-size="11.5" font-weight="700" fill="#334155">ALM-05 Z 轴点动触发软件行程限位</text>
+  <text x="84" y="380" font-family="Inter, Microsoft YaHei" font-size="9.5" fill="#64748B">13:12:41 · 已触发 [-35.0, +25.0] mm 软限位保护</text>
+  <text x="330" y="371" font-family="Consolas, monospace" font-size="10.5" fill="#475569">ZSoftLimit</text>
+  <text x="444" y="371" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#2F7D63">已确认</text>
+  <rect x="516" y="354" width="90" height="26" rx="6" fill="#EAF1F8" stroke="#B8D0E6" stroke-width="1"/>
+  <text x="561" y="371" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#244A6E" text-anchor="middle">🔍 问 RAG</text>
+
+  <!-- Alarm Summary & Action Strip -->
+  <rect x="32" y="404" width="584" height="46" rx="7" fill="#F6F8FB" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="46" y="424" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#334155">8 条工业规则已激活：ALM-01 急停 · ALM-02 轴报错 · ALM-03 掉使能 · ALM-04 心跳超时</text>
+  <text x="46" y="440" font-family="Inter, Microsoft YaHei" font-size="10.5" fill="#64748B">ALM-05 Z软限位 · ALM-06 Z未标定 · ALM-07 分片校验异常 · ALM-08 笔芯寿命预警</text>
+
+  <rect x="32" y="466" width="134" height="34" rx="7" fill="#E7F4EE" stroke="#A8D5C2" stroke-width="1"/>
+  <text x="99" y="487" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#2F7D63" text-anchor="middle">✓ 确认全部报警</text>
+  <rect x="176" y="466" width="146" height="34" rx="7" fill="#EAF1F8" stroke="#B8D0E6" stroke-width="1"/>
+  <text x="249" y="487" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#244A6E" text-anchor="middle">↻ 已换新笔 · 里程归零</text>
+  <rect x="332" y="466" width="136" height="34" rx="7" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="400" y="487" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#475569" text-anchor="middle">导出 SQLite CSV</text>
+
+  <!-- Right Top Card: KPI & Pen Wear Odometer -->
+  <rect x="642" y="110" width="364" height="208" rx="10" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="658" y="135" font-family="Inter, Microsoft YaHei" font-size="13" font-weight="700" fill="#1E293B">运维统计与笔芯耗材（SQLite Historian）</text>
+  <rect x="656" y="148" width="106" height="62" rx="8" fill="#F6F8FB" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="709" y="168" font-family="Inter, Microsoft YaHei" font-size="10" fill="#64748B" text-anchor="middle">累计完成作业</text>
+  <text x="709" y="196" font-family="Inter, Microsoft YaHei" font-size="18" font-weight="700" fill="#1E293B" text-anchor="middle">42 次</text>
+
+  <rect x="771" y="148" width="106" height="62" rx="8" fill="#E7F4EE" stroke="#A8D5C2" stroke-width="1"/>
+  <text x="824" y="168" font-family="Inter, Microsoft YaHei" font-size="10" fill="#2F7D63" text-anchor="middle">设备稼动率 OEE</text>
+  <text x="824" y="196" font-family="Inter, Microsoft YaHei" font-size="18" font-weight="700" fill="#2F7D63" text-anchor="middle">86.4%</text>
+
+  <rect x="886" y="148" width="106" height="62" rx="8" fill="#FAF3E6" stroke="#E6CFA3" stroke-width="1"/>
+  <text x="939" y="168" font-family="Inter, Microsoft YaHei" font-size="10" fill="#A67328" text-anchor="middle">笔芯剩余寿命</text>
+  <text x="939" y="196" font-family="Inter, Microsoft YaHei" font-size="18" font-weight="700" fill="#A67328" text-anchor="middle">68%</text>
+
+  <text x="658" y="232" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#334155">笔芯耗材里程：1,600 / 5,000 mm（184 笔）</text>
+  <rect x="656" y="242" width="336" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="656" y="242" width="108" height="10" rx="5" fill="#3B6E9C"/>
+
+  <rect x="656" y="264" width="336" height="40" rx="7" fill="#EAF1F8" stroke="#B8D0E6" stroke-width="1"/>
+  <text x="668" y="281" font-family="Inter, Microsoft YaHei" font-size="10" font-weight="700" fill="#244A6E">当前工艺配方：0.5mm 针管笔 · 标准精写</text>
+  <text x="668" y="296" font-family="Inter, Microsoft YaHei" font-size="9.5" fill="#475569">倍率 100% · Z_Bottom -18.0mm · 3点调平: 已启用</text>
+
+  <!-- Right Bottom Card: F5 Fault Injection & RBAC/OPCUA -->
+  <rect x="642" y="328" width="364" height="208" rx="10" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="658" y="353" font-family="Inter, Microsoft YaHei" font-size="13" font-weight="700" fill="#1E293B">F5 故障演练注入 &amp; 权限 / 接口</text>
+  <rect x="656" y="366" width="162" height="44" rx="7" fill="#FDECEC" stroke="#E5B4B4" stroke-width="1"/>
+  <text x="737" y="385" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#C44D4D" text-anchor="middle">⚡ 注入通信断线</text>
+  <text x="737" y="401" font-family="Inter, Microsoft YaHei" font-size="9.5" fill="#9E3838" text-anchor="middle">触发 ALM-04 看门狗保护</text>
+
+  <rect x="830" y="366" width="162" height="44" rx="7" fill="#FAF3E6" stroke="#E6CFA3" stroke-width="1"/>
+  <text x="911" y="385" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#A67328" text-anchor="middle">⚡ 注入轴伺服报警</text>
+  <text x="911" y="401" font-family="Inter, Microsoft YaHei" font-size="9.5" fill="#8C5E1A" text-anchor="middle">触发 ALM-02 (ErrID=16#1004)</text>
+
+  <rect x="656" y="420" width="162" height="44" rx="7" fill="#EAF1F8" stroke="#B8D0E6" stroke-width="1"/>
+  <text x="737" y="439" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#244A6E" text-anchor="middle">🔑 切换角色权限</text>
+  <text x="737" y="455" font-family="Inter, Microsoft YaHei" font-size="9.5" fill="#475569" text-anchor="middle">Operator / Engineer / Admin</text>
+
+  <rect x="830" y="420" width="162" height="44" rx="7" fill="#E7F4EE" stroke="#A8D5C2" stroke-width="1"/>
+  <text x="911" y="439" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#2F7D63" text-anchor="middle">● OPC UA Server</text>
+  <text x="911" y="455" font-family="Inter, Microsoft YaHei" font-size="9.5" fill="#2F7D63" text-anchor="middle">opc.tcp://127.0.0.1:4840</text>
+
+  <rect x="656" y="476" width="336" height="44" rx="7" fill="#F6F8FB" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="668" y="495" font-family="Inter, Microsoft YaHei" font-size="10" font-weight="700" fill="#334155">安全加固：DPAPI 加密密钥 · 本地 8765 同源 Origin 校验</text>
+  <text x="668" y="511" font-family="Inter, Microsoft YaHei" font-size="9.5" fill="#64748B">最近审计：Operator 下发「科大」分片轨迹 (142 点) · 校验通过</text>
+
+  <!-- Shared 7-Tab Bottom Navigation Bar -->
+  <rect x="1" y="548" width="1022" height="51" rx="9" fill="#FFFFFF"/>
+  <line x1="1" y1="548" x2="1023" y2="548" stroke="#DCE3EC" stroke-width="1"/>
+  <rect x="14" y="558" width="102" height="32" rx="7" fill="#F6F8FB" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="65" y="578" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#475569" text-anchor="middle">01 主监控</text>
+  <rect x="121" y="558" width="104" height="32" rx="7" fill="#F6F8FB" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="173" y="578" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#475569" text-anchor="middle">02 Z 示教</text>
+  <rect x="230" y="558" width="106" height="32" rx="7" fill="#F6F8FB" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="283" y="578" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#475569" text-anchor="middle">03 参数 I/O</text>
+  <rect x="341" y="558" width="106" height="32" rx="7" fill="#F6F8FB" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="394" y="578" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#475569" text-anchor="middle">04 3D 孪生</text>
+  <rect x="452" y="558" width="106" height="32" rx="7" fill="#F6F8FB" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="505" y="578" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#475569" text-anchor="middle">05 AI 书写</text>
+  <rect x="563" y="558" width="110" height="32" rx="7" fill="#F6F8FB" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="618" y="578" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#475569" text-anchor="middle">06 RAG 助手</text>
+  <rect x="678" y="558" width="114" height="32" rx="7" fill="#3B6E9C"/>
+  <text x="735" y="578" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">07 运维中心</text>
+  <text x="1008" y="578" font-family="Inter, Microsoft YaHei" font-size="10" fill="#64748B" text-anchor="end">V5.0 · SQLite / RBAC / OPC UA 就绪</text>
+</svg>

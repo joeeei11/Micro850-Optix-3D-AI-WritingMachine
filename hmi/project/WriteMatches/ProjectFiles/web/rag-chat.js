@@ -166,8 +166,27 @@ docFileInput.addEventListener('change', () => {
   if (!f) return;
   docNameInput.value = f.name;
   const reader = new FileReader();
-  reader.onload = () => { docContentInput.value = String(reader.result || ''); };
-  reader.readAsText(f, 'utf-8');
+  if (f.name.toLowerCase().endsWith('.pdf')) {
+    uploadMsg.textContent = '正在解析 PDF 手册并实时切块入库...';
+    reader.onload = async () => {
+      try {
+        const r = await fetch('/api/rag/pdf-upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fileName: f.name, base64Pdf: String(reader.result || '') }),
+        });
+        const res = await r.json();
+        uploadMsg.textContent = res.message || (res.ok ? 'PDF 入库成功' : 'PDF 解析失败');
+        if (res.ok) await refreshKnowledgeInventory();
+      } catch (e) {
+        uploadMsg.textContent = `PDF 上传异常：${e.message}`;
+      }
+    };
+    reader.readAsDataURL(f);
+  } else {
+    reader.onload = () => { docContentInput.value = String(reader.result || ''); };
+    reader.readAsText(f, 'utf-8');
+  }
 });
 
 btnUploadDoc.addEventListener('click', async () => {
@@ -422,6 +441,23 @@ async function sendQuestion(text) {
             cp.addEventListener('click', () => highlightEvidenceRank(h.rank));
             citeRow.appendChild(cp);
           }
+          for (const jc of (payload.jumpCards || [])) {
+            const jb = document.createElement('span');
+            jb.className = 'cite-pill';
+            jb.style.background = '#E7F4EE';
+            jb.style.borderColor = '#A8D5C2';
+            jb.style.color = '#2F7D63';
+            jb.title = jc.reason || '';
+            jb.textContent = `↗ ${jc.label}`;
+            jb.addEventListener('click', () => {
+              fetch('/api/ui/jump', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ screen: jc.screen }),
+              }).catch(() => { });
+            });
+            citeRow.appendChild(jb);
+          }
         } else if (evName === 'notice') {
           const ln = document.createElement('div');
           ln.style.color = '#B45309';
@@ -479,8 +515,24 @@ document.querySelectorAll('.prompt-chip').forEach((c) => {
   c.addEventListener('click', () => sendQuestion(c.dataset.q));
 });
 btnClear.addEventListener('click', () => {
-  threadEl.innerHTML = `<div class="msg-assistant">对话已清空。输入任意设备操作、PLC 逻辑、故障排查问题或粘贴截图，将严格执行「先检索后回答」。</div>`;
+  fetch('/api/rag/clear-chat', { method: 'POST' }).catch(() => { });
+  threadEl.innerHTML = `<div class="msg-assistant">对话与多轮记忆已清空。输入设备操作、PLC 逻辑、故障排查问题或粘贴截图/上传 PDF 手册，将严格执行「先检索后回答」。</div>`;
 });
+
+// V5.1 Auto-consume alarm diagnosis handoff from 07 Ops Center ("🔍 问 RAG")
+async function pollPendingAlarmPrompt() {
+  if (abortCtrl) return;
+  try {
+    const r = await fetch('/api/rag/pending-prompt', { cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (d && d.prompt && d.prompt.trim().length > 0) {
+      sendQuestion(d.prompt);
+    }
+  } catch { }
+}
+setInterval(pollPendingAlarmPrompt, 1200);
+pollPendingAlarmPrompt();
 
 loadConfig();
 refreshKnowledgeInventory();

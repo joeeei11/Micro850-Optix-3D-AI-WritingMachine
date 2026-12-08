@@ -53,10 +53,11 @@ Write-Host "`n=== 2. PLC ST & CSV Invariants (CCW ISaGRAF Rules) ==="
 $stText = Get-Content $stPath -Raw -Encoding UTF8
 $tonWaitCalls = ([regex]::Matches($stText, '\bTON_Wait\s*\(')).Count
 $tonGapCalls  = ([regex]::Matches($stText, '\bTON_Gap\s*\(')).Count
-if ($tonWaitCalls -ne 1 -or $tonGapCalls -ne 1) {
-    Fail "CCW single-point TON violation: TON_Wait=$tonWaitCalls, TON_Gap=$tonGapCalls (expected 1 each)."
+$tonHbCalls   = ([regex]::Matches($stText, '\bTON_Hb\s*\(')).Count
+if ($tonWaitCalls -ne 1 -or $tonGapCalls -ne 1 -or $tonHbCalls -ne 1) {
+    Fail "CCW single-point TON violation: TON_Wait=$tonWaitCalls, TON_Gap=$tonGapCalls, TON_Hb=$tonHbCalls (expected 1 each)."
 } else {
-    Pass "CCW single-point TON rule verified (TON_Wait=1, TON_Gap=1)."
+    Pass "CCW single-point TON rule verified (TON_Wait=1, TON_Gap=1, TON_Hb=1)."
 }
 
 $localRows = Import-Csv $localCsv
@@ -136,8 +137,14 @@ $requiredWebFiles = @(
     "app.js",
     "ai-writer.html",
     "ai-writer.js",
+    "writer-canvas.js",
+    "vector-importers.js",
     "rag-chat.html",
     "rag-chat.js",
+    "ops-center.html",
+    "ops-center.js",
+    "i18n\zh-CN.js",
+    "i18n\en-US.js",
     "data\strokes_zh.json",
     "data\rag_index.json",
     "vendor\three.module.min.js",
@@ -155,8 +162,47 @@ if ($missingWeb.Count -gt 0) {
     Pass "All $($requiredWebFiles.Count) offline 3D Twin & AI Writer web files present."
 }
 
+$nodeCmd = Get-Command node -ErrorAction SilentlyContinue
+if ($nodeCmd) {
+    $jsErrors = @()
+    Get-ChildItem (Join-Path $webDir "*.js"), (Join-Path $webDir "i18n\*.js") | ForEach-Object {
+        $chk = & $nodeCmd.Source --check $_.FullName 2>&1
+        if ($LASTEXITCODE -ne 0) { $jsErrors += "$($_.Name): $chk" }
+    }
+    if ($jsErrors.Count -gt 0) {
+        Fail "JS syntax error(s): $($jsErrors -join ' | ')"
+    } else {
+        Pass "All offline web JS modules passed node --check syntax verification."
+    }
+}
+
 # Verify DigitalTwinServer [ExportMethod] registration
 $twinText = Get-Content $twinCs -Raw -Encoding UTF8
+
+# ADR-0012 guard: the HTTP request pipeline must never write PLC variables directly; only WebPlcWrite() (allowlist-gated) may.
+$hStart = $twinText.IndexOf('private async Task HandleRequestAsync')
+$hEnd   = $twinText.IndexOf('private void SwitchOptixScreenByKey')
+if ($hStart -lt 0 -or $hEnd -le $hStart) {
+    Fail "ADR-0012 guard could not locate HandleRequestAsync region in DigitalTwinServer.cs."
+} else {
+    $handlerBody = $twinText.Substring($hStart, $hEnd - $hStart)
+    $directWrites = ([regex]::Matches($handlerBody, '\bWritePlcVar\s*\(')).Count
+    if ($directWrites -gt 0) {
+        Fail "ADR-0012 violation: HandleRequestAsync contains $directWrites direct WritePlcVar() call(s); route through WebPlcWrite()."
+    } else {
+        Pass "ADR-0012 guard: HTTP pipeline has zero direct PLC writes (all via allowlist-gated WebPlcWrite)."
+    }
+}
+$allowMatch = [regex]::Match($twinText, 'WebWriteAllowlist\s*=\s*new\(StringComparer\.Ordinal\)\s*\{([\s\S]*?)\};')
+$forbidden  = @('HMI_StartDyn','HMI_StartHNUST','HMI_JogZDown','HMI_JogZUp','HMI_CalRecord','HMI_CalGoMid','HMI_Stop','HMI_DynX','HMI_DynY','HMI_DynPen','HMI_DynDiag','HMI_DynCount','HMI_DynSeq','HMI_DynCrc','HMI_DynIsLast')
+$badAllow   = $forbidden | Where-Object { $allowMatch.Groups[1].Value -match "`"$_`"" }
+if (-not $allowMatch.Success) {
+    Fail "ADR-0012 guard: WebWriteAllowlist not found in DigitalTwinServer.cs."
+} elseif ($badAllow) {
+    Fail "ADR-0012 violation: WebWriteAllowlist contains forbidden motion/trigger variable(s): $($badAllow -join ', ')"
+} else {
+    Pass "ADR-0012 guard: Web write allowlist excludes all trajectory-trigger / jog / e-stop variables."
+}
 $twinMethods = [regex]::Matches($twinText, '\[ExportMethod\]\s*public\s+void\s+(\w+)\s*\(') | ForEach-Object { $_.Groups[1].Value }
 $missingTwinMethods = @()
 foreach ($tm in $twinMethods) {
@@ -193,10 +239,10 @@ if (Test-Path $ragPath) {
 }
 $gitignorePath = Join-Path $repoRoot ".gitignore"
 $gitignoreText = if (Test-Path $gitignorePath) { Get-Content $gitignorePath -Raw -Encoding UTF8 } else { "" }
-if ($gitignoreText -notmatch 'llm_config\.json') {
-    Fail ".gitignore must ignore llm_config.json to prevent leaking API keys."
+if ($gitignoreText -notmatch 'llm_config\.json' -or $gitignoreText -notmatch '\*\.sqlite') {
+    Fail ".gitignore must ignore llm_config.json and *.sqlite runtime files."
 } else {
-    Pass ".gitignore protects local llm_config.json secrets."
+    Pass ".gitignore protects local llm_config.json secrets and runtime SQLite files."
 }
 
 $glbSrc = Join-Path $repoRoot "hmi\assets\writing_machine.glb"

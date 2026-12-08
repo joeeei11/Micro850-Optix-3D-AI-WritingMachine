@@ -13,6 +13,12 @@ using FTOptix.NativeUI;
 using FTOptix.NetLogic;
 using FTOptix.CommunicationDriver;
 using FTOptix.MicroController;
+using FTOptix.Alarm;
+using FTOptix.SQLiteStore;
+using FTOptix.Store;
+using FTOptix.Recipe;
+using FTOptix.DataLogger;
+using FTOptix.OPCUAServer;
 using MC = FTOptix.MicroController;
 #endregion
 
@@ -32,7 +38,7 @@ using MC = FTOptix.MicroController;
 ///        and binds Model/PLC_Interface 57/57 to real PLC tags (just update IPAddress when connecting PLC!).
 ///   3. Alternatively, after importing tags manually under CommDrivers -> BindModelToPLC
 /// </summary>
-public class GenerateHMI : BaseNetLogic
+public partial class GenerateHMI : BaseNetLogic
 {
     private const string LogCat = "GenerateHMI";
 
@@ -88,25 +94,33 @@ public class GenerateHMI : BaseNetLogic
                 Project.Current.Get("UI").Add(screensFolder);
             }
 
-            // Build all 6 Screen Types
-            var scrMain     = BuildScreen01Main(screensFolder, plc);
-            var scrZCal     = BuildScreen02ZCal(screensFolder, plc);
-            var scrParams   = BuildScreen03Params(screensFolder, plc);
-            var scrTwin     = BuildScreen04DigitalTwin(screensFolder, plc);
-            var scrAiWriter = BuildScreen05AiWriter(screensFolder, plc, uiState, scrTwin.NodeId);
-            var scrRagChat  = BuildScreen06RagChat(screensFolder);
+            // Build all 7 Screen Types (V5.0: 01~07)
+            var scrMain      = BuildScreen01Main(screensFolder, plc);
+            var scrZCal      = BuildScreen02ZCal(screensFolder, plc);
+            var scrParams    = BuildScreen03Params(screensFolder, plc);
+            var scrTwin      = BuildScreen04DigitalTwin(screensFolder, plc);
+            var scrAiWriter  = BuildScreen05AiWriter(screensFolder, plc, uiState, scrTwin.NodeId);
+            var scrRagChat   = BuildScreen06RagChat(screensFolder);
+            var scrOpsCenter = BuildScreen07OpsCenter(screensFolder);
 
-            // Wire Screen01 quick-nav cards to actual Screen NodeIds
+            // Wire Screen01 quick-nav cards & persist Screen NodeIds for safe RAG/Alarm screen-jump
             WireScreen01QuickNav(scrMain, uiState, scrZCal.NodeId, scrParams.NodeId);
+            uiState["Screen02_NodeId"].Value = scrZCal.NodeId;
+            uiState["Screen03_NodeId"].Value = scrParams.NodeId;
+            uiState["Screen06_NodeId"].Value = scrRagChat.NodeId;
+            uiState["Screen07_NodeId"].Value = scrOpsCenter.NodeId;
 
             // Set default active screen to Screen01_Main
             uiState["CurrentScreen"].Value = scrMain.NodeId;
             uiState["ActiveTab"].Value = 0;
 
-            // Configure MainWindow (1024x600) with shared Top Header + PanelLoader + Bottom 6-Tab Bar
-            BuildMainWindow(plc, uiState, scrMain, scrZCal, scrParams, scrTwin, scrAiWriter, scrRagChat);
+            // Build Optix V5.0 Native Industrial Stack (Alarms / SQLite / Recipes / DataLogger / OPC UA / RBAC / i18n)
+            BuildIndustrialStack(plc, uiState);
 
-            Log.Info(LogCat, "=== BuildLightHMI completed successfully! Press F5 (Emulator) to preview immediately. ===");
+            // Configure MainWindow (1024x600) with Top Alarm/Role/Locale/CycleStop Bar + PanelLoader + Bottom 7-Tab Bar
+            BuildMainWindowV5(plc, uiState, scrMain, scrZCal, scrParams, scrTwin, scrAiWriter, scrRagChat, scrOpsCenter);
+
+            Log.Info(LogCat, "=== BuildLightHMI (V5.0 7-Tab) completed successfully! Press F5 (Emulator) to preview immediately. ===");
         }
         catch (Exception ex)
         {
@@ -170,6 +184,9 @@ public class GenerateHMI : BaseNetLogic
                 "HMI_State", "HMI_Idx", "HMI_Progress", "HMI_CanStart", "HMI_CurPen", "HMI_DiagActive",
                 "HMI_ZCalCount", "HMI_ZCalReady", "HMI_ZCurPos", "HMI_ZBottom", "HMI_ZTop", "HMI_ZMid",
                 "HMI_FootprintX2", "HMI_FootprintY2",
+                "HMI_ActPos1", "HMI_ActPos2", "HMI_ActPos3",
+                "HMI_ErrID1", "HMI_ErrID2", "HMI_ErrID3",
+                "HMI_CommLost", "HMI_ZSoftLimitHit", "HMI_DynAckSeq", "HMI_DynErr",
                 "Pos1", "Pos2", "Pos3", "speed1", "speed2",
                 "Status1", "Status2", "Status3", "Done1", "Done2", "Done3",
                 "Next_0", "Stop",
@@ -321,6 +338,32 @@ public class GenerateHMI : BaseNetLogic
             AddMcTag("HMI_DynY",        OpcUa.DataTypes.Float,   null, 100);
             AddMcTag("HMI_DynPen",      OpcUa.DataTypes.Boolean, null, 100);
             AddMcTag("HMI_DynDiag",     OpcUa.DataTypes.Boolean, null, 100);
+
+            // --- 24 V5.0 PLC Engineering & Chunked Handshake Tags (ADR-0009) ---
+            AddMcTag("HMI_ActPos1",       OpcUa.DataTypes.Float);
+            AddMcTag("HMI_ActPos2",       OpcUa.DataTypes.Float);
+            AddMcTag("HMI_ActPos3",       OpcUa.DataTypes.Float);
+            AddMcTag("HMI_ErrID1",        OpcUa.DataTypes.Int32);
+            AddMcTag("HMI_ErrID2",        OpcUa.DataTypes.Int32);
+            AddMcTag("HMI_ErrID3",        OpcUa.DataTypes.Int32);
+            AddMcTag("HMI_Heartbeat",     OpcUa.DataTypes.Boolean);
+            AddMcTag("HMI_HbEnable",      OpcUa.DataTypes.Boolean);
+            AddMcTag("HMI_CommLost",      OpcUa.DataTypes.Boolean);
+            AddMcTag("HMI_ZSoftMin",      OpcUa.DataTypes.Float);
+            AddMcTag("HMI_ZSoftMax",      OpcUa.DataTypes.Float);
+            AddMcTag("HMI_ZSoftLimitHit", OpcUa.DataTypes.Boolean);
+            AddMcTag("HMI_BedLvlEnable",  OpcUa.DataTypes.Boolean);
+            AddMcTag("HMI_BedSlopeX",     OpcUa.DataTypes.Float);
+            AddMcTag("HMI_BedSlopeY",     OpcUa.DataTypes.Float);
+            AddMcTag("HMI_Hold",          OpcUa.DataTypes.Boolean);
+            AddMcTag("HMI_SingleStep",    OpcUa.DataTypes.Boolean);
+            AddMcTag("HMI_DryRun",        OpcUa.DataTypes.Boolean);
+            AddMcTag("HMI_SpeedOverride", OpcUa.DataTypes.Int32);
+            AddMcTag("HMI_DynSeq",        OpcUa.DataTypes.Int32);
+            AddMcTag("HMI_DynCrc",        OpcUa.DataTypes.Int32);
+            AddMcTag("HMI_DynIsLast",     OpcUa.DataTypes.Boolean);
+            AddMcTag("HMI_DynAckSeq",     OpcUa.DataTypes.Int32);
+            AddMcTag("HMI_DynErr",        OpcUa.DataTypes.Boolean);
 
             // --- 16 Existing Micro850 Global Tags (Main + Action) ---
             AddMcTag("Pos1",    OpcUa.DataTypes.Float);
@@ -508,6 +551,32 @@ public class GenerateHMI : BaseNetLogic
         AddBoolArray("HMI_DynPen",  100);
         AddBoolArray("HMI_DynDiag", 100);
 
+        // --- 24 V5.0 PLC Engineering & Chunked Handshake Variables (ADR-0009) ---
+        AddFloat("HMI_ActPos1",       27.0f);
+        AddFloat("HMI_ActPos2",       40.0f);
+        AddFloat("HMI_ActPos3",       -18.0f);
+        AddInt32("HMI_ErrID1",        0);
+        AddInt32("HMI_ErrID2",        0);
+        AddInt32("HMI_ErrID3",        0);
+        AddBool("HMI_Heartbeat",      false);
+        AddBool("HMI_HbEnable",       true);
+        AddBool("HMI_CommLost",       false);
+        AddFloat("HMI_ZSoftMin",      -35.0f);
+        AddFloat("HMI_ZSoftMax",      25.0f);
+        AddBool("HMI_ZSoftLimitHit",  false);
+        AddBool("HMI_BedLvlEnable",   false);
+        AddFloat("HMI_BedSlopeX",     0.0f);
+        AddFloat("HMI_BedSlopeY",     0.0f);
+        AddBool("HMI_Hold",           false);
+        AddBool("HMI_SingleStep",     false);
+        AddBool("HMI_DryRun",         false);
+        AddInt32("HMI_SpeedOverride", 100);
+        AddInt32("HMI_DynSeq",        0);
+        AddInt32("HMI_DynCrc",        0);
+        AddBool("HMI_DynIsLast",      true);
+        AddInt32("HMI_DynAckSeq",     0);
+        AddBool("HMI_DynErr",         false);
+
         // --- 26 Existing Micro850 Global Variables (Main + Action + Hardware I/O) ---
         AddFloat("Pos1",    27.0f);
         AddFloat("Pos2",    40.0f);
@@ -582,15 +651,50 @@ public class GenerateHMI : BaseNetLogic
         aiExecModeText.Value = "模式：真机 / F5 自动联动";
         folder.Add(aiExecModeText);
 
+        IUAVariable AddUiVar(string name, NodeId dt, object def)
+        {
+            var v = InformationModel.MakeVariable(name, dt);
+            v.Value = new UAValue(def);
+            folder.Add(v);
+            return v;
+        }
+
+        var opsAlarmCnt   = AddUiVar("Ops_ActiveAlarmCount", OpcUa.DataTypes.Int32, 0);
+        var opsAlarmBadge = AddUiVar("Ops_AlarmBadgeText",   OpcUa.DataTypes.String, "● 0 条活动报警");
+        var opsAnyErr     = AddUiVar("Ops_AnyAxisError",     OpcUa.DataTypes.Boolean, false);
+        var opsAnyDis     = AddUiVar("Ops_AnyAxisDisabled",  OpcUa.DataTypes.Boolean, false);
+        var opsZCalWarn   = AddUiVar("Ops_ZCalWarning",      OpcUa.DataTypes.Boolean, false);
+        var opsPenWarn    = AddUiVar("Ops_PenWearAlarm",     OpcUa.DataTypes.Boolean, false);
+        var opsRole       = AddUiVar("Ops_CurrentRole",      OpcUa.DataTypes.String, "Operator");
+        var opsLocale     = AddUiVar("Ops_Locale",           OpcUa.DataTypes.String, "zh-CN");
+        var ragPending    = AddUiVar("Rag_PendingPrompt",    OpcUa.DataTypes.String, "");
+        var scr02Id       = AddUiVar("Screen02_NodeId",      OpcUa.DataTypes.NodeId, NodeId.Empty);
+        var scr03Id       = AddUiVar("Screen03_NodeId",      OpcUa.DataTypes.NodeId, NodeId.Empty);
+        var scr06Id       = AddUiVar("Screen06_NodeId",      OpcUa.DataTypes.NodeId, NodeId.Empty);
+        var scr07Id       = AddUiVar("Screen07_NodeId",      OpcUa.DataTypes.NodeId, NodeId.Empty);
+
         return new Dictionary<string, IUAVariable>
         {
-            ["ActiveTab"]         = activeTab,
-            ["CurrentScreen"]     = currentScreen,
-            ["AI_PlanReady"]      = aiPlanReady,
-            ["AI_StatusText"]     = aiStatusText,
-            ["AI_NodeStrokeText"] = aiNodeStrokeText,
-            ["AI_BoundsText"]     = aiBoundsText,
-            ["AI_ExecModeText"]   = aiExecModeText,
+            ["ActiveTab"]            = activeTab,
+            ["CurrentScreen"]        = currentScreen,
+            ["AI_PlanReady"]         = aiPlanReady,
+            ["AI_StatusText"]        = aiStatusText,
+            ["AI_NodeStrokeText"]    = aiNodeStrokeText,
+            ["AI_BoundsText"]        = aiBoundsText,
+            ["AI_ExecModeText"]      = aiExecModeText,
+            ["Ops_ActiveAlarmCount"] = opsAlarmCnt,
+            ["Ops_AlarmBadgeText"]   = opsAlarmBadge,
+            ["Ops_AnyAxisError"]     = opsAnyErr,
+            ["Ops_AnyAxisDisabled"]  = opsAnyDis,
+            ["Ops_ZCalWarning"]      = opsZCalWarn,
+            ["Ops_PenWearAlarm"]     = opsPenWarn,
+            ["Ops_CurrentRole"]      = opsRole,
+            ["Ops_Locale"]           = opsLocale,
+            ["Rag_PendingPrompt"]    = ragPending,
+            ["Screen02_NodeId"]      = scr02Id,
+            ["Screen03_NodeId"]      = scr03Id,
+            ["Screen06_NodeId"]      = scr06Id,
+            ["Screen07_NodeId"]      = scr07Id,
         };
     }
 

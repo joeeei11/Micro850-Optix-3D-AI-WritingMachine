@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -11,6 +12,12 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using FTOptix.Alarm;
+using FTOptix.SQLiteStore;
+using FTOptix.Store;
+using FTOptix.Recipe;
+using FTOptix.DataLogger;
+using FTOptix.OPCUAServer;
 #endregion
 
 public sealed class RagMediaItem
@@ -48,6 +55,13 @@ public sealed class RagHit
     public List<string> MediaIds { get; set; } = new();
 }
 
+public sealed class RagJumpCard
+{
+    public string Screen { get; set; } = "";
+    public string Label { get; set; } = "";
+    public string Reason { get; set; } = "";
+}
+
 public sealed class RagRetrievalResult
 {
     public string Query { get; set; } = "";
@@ -56,6 +70,7 @@ public sealed class RagRetrievalResult
     public int TotalIndexedChunks { get; set; }
     public List<RagHit> Hits { get; set; } = new();
     public List<RagMediaItem> Media { get; set; } = new();
+    public List<RagJumpCard> JumpCards { get; set; } = new();
     public Dictionary<string, object> LivePlcSnapshot { get; set; }
 }
 
@@ -86,7 +101,145 @@ public sealed class RagKnowledgeEngine
     private readonly List<Dictionary<string, int>> _titleTermFreqs = new();
     private readonly List<int> _chunkLengths = new();
     private readonly Dictionary<string, int> _docFreq = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<(string role, string content)> _chatHistory = new();
     private double _avgDocLen = 1.0;
+
+    private static readonly (string[] triggers, string expansion)[] DomainSynonyms =
+    {
+        (new[] { "划破", "刮纸", "压断", "太深", "蹭纸", "悬空", "写不上" }, " Z_Bottom Z轴示教标定 极性 落笔位 三点平面调平 DI-24 DI-26 "),
+        (new[] { "画歪", "斜线", "弯曲", "不同步" }, " PtDiag 斜线动态比例调速 speed1 speed2 ADR-0002 "),
+        (new[] { "连不上", "断线", "掉线", "卡键", "看门狗" }, " HMI_CommLost 通信心跳看门狗 EtherNet/IP ALM-04 "),
+        (new[] { "撞台", "超程", "限位", "撞机" }, " HMI_ZSoftMin HMI_ZSoftMax Z轴软件行程限位 ALM-05 "),
+        (new[] { "没墨", "换笔", "笔芯", "寿命", "里程" }, " 笔芯耗材里程 ALM-08 运维中心 配方 "),
+        (new[] { "暂停", "续写", "断点", "空跑", "单步", "倍率" }, " HMI_Hold HMI_DryRun HMI_SingleStep HMI_SpeedOverride State60 "),
+        (new[] { "报错", "报警", "故障", "启动不了", "不动" }, " CanStart HMI_ErrID1 ALM-02 DI-20 DI-21 急停 运维中心 "),
+    };
+
+    public void ClearHistory()
+    {
+        lock (_lock) _chatHistory.Clear();
+    }
+
+    public (bool ok, string message, int chunksAdded, int totalChunks) IngestPdfBase64(string fileName, string base64Pdf)
+    {
+        if (string.IsNullOrWhiteSpace(base64Pdf))
+            return (false, "PDF 数据为空", 0, ChunkCount);
+        try
+        {
+            int comma = base64Pdf.IndexOf(',');
+            string rawB64 = comma >= 0 ? base64Pdf.Substring(comma + 1) : base64Pdf;
+            byte[] bytes = Convert.FromBase64String(rawB64);
+            if (bytes.Length > 4 * 1024 * 1024)
+                return (false, "单份 PDF 大小不能超过 4 MB", 0, ChunkCount);
+            string extracted = ExtractTextFromPdfBytes(bytes);
+            if (string.IsNullOrWhiteSpace(extracted) || extracted.Length < 12)
+                return (false, "未能从该 PDF 提取有效文字（若为扫描图片型 PDF，请直接截图上传走多模态识图）", 0, ChunkCount);
+            string mdName = Path.GetFileNameWithoutExtension(fileName) + "_pdf.md";
+            return IngestCustomDocument(mdName, $"# PDF 手册提取：{fileName}\n\n{extracted}");
+        }
+        catch (Exception ex)
+        {
+            return (false, $"PDF 解析失败：{ex.Message}", 0, ChunkCount);
+        }
+    }
+
+    private static string ExtractTextFromPdfBytes(byte[] pdf)
+    {
+        string latin = Encoding.Latin1.GetString(pdf);
+        var sb = new StringBuilder();
+
+        void ExtractFromTextStream(string content)
+        {
+            foreach (Match m in Regex.Matches(content, @"\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*Tj"))
+            {
+                string t = UnescapePdfString(m.Groups[1].Value);
+                if (!string.IsNullOrWhiteSpace(t)) sb.Append(t).Append(' ');
+            }
+            foreach (Match arr in Regex.Matches(content, @"\[([^\]]+)\]\s*TJ"))
+            {
+                foreach (Match s in Regex.Matches(arr.Groups[1].Value, @"\(([^()\\]*(?:\\.[^()\\]*)*)\)"))
+                {
+                    string t = UnescapePdfString(s.Groups[1].Value);
+                    if (!string.IsNullOrWhiteSpace(t)) sb.Append(t);
+                }
+                sb.Append(' ');
+            }
+        }
+
+        // 1. Direct uncompressed streams
+        ExtractFromTextStream(latin);
+
+        // 2. FlateDecode compressed streams (standard in Rockwell / Word PDFs)
+        int pos = 0;
+        while (pos < pdf.Length && sb.Length < 120000)
+        {
+            int sIdx = latin.IndexOf("stream", pos, StringComparison.Ordinal);
+            if (sIdx < 0) break;
+            int dataStart = sIdx + 6;
+            if (dataStart < pdf.Length && pdf[dataStart] == '\r') dataStart++;
+            if (dataStart < pdf.Length && pdf[dataStart] == '\n') dataStart++;
+            int eIdx = latin.IndexOf("endstream", dataStart, StringComparison.Ordinal);
+            if (eIdx < 0) break;
+            int len = eIdx - dataStart;
+            if (len > 2 && len < 2 * 1024 * 1024 && pdf[dataStart] == 0x78)
+            {
+                try
+                {
+                    using var ms = new MemoryStream(pdf, dataStart, len);
+                    using var zs = new ZLibStream(ms, CompressionMode.Decompress);
+                    using var sr = new StreamReader(zs, Encoding.Latin1);
+                    string dec = sr.ReadToEnd();
+                    if (dec.Contains("Tj") || dec.Contains("TJ"))
+                        ExtractFromTextStream(dec);
+                }
+                catch { }
+            }
+            pos = eIdx + 9;
+        }
+
+        string cleaned = Regex.Replace(sb.ToString(), @"[^\x20-\x7E\u4e00-\u9fa5\n\r\t]+", " ");
+        return Regex.Replace(cleaned, @"\s{2,}", " ").Trim();
+    }
+
+    private static string UnescapePdfString(string s) =>
+        s.Replace(@"\(", "(").Replace(@"\)", ")").Replace(@"\\", @"\").Replace(@"\n", "\n").Replace(@"\r", " ");
+
+    private static string ExpandQueryWithSynonyms(string query)
+    {
+        if (string.IsNullOrWhiteSpace(query)) return "";
+        var sb = new StringBuilder(query);
+        foreach (var (triggers, exp) in DomainSynonyms)
+        {
+            foreach (var t in triggers)
+            {
+                if (query.Contains(t, StringComparison.OrdinalIgnoreCase))
+                {
+                    sb.Append(exp);
+                    break;
+                }
+            }
+        }
+        return sb.ToString();
+    }
+
+    private static List<RagJumpCard> BuildControlledJumpCards(string query, Dictionary<string, object> livePlc)
+    {
+        var cards = new List<RagJumpCard>();
+        string q = query ?? "";
+        bool zNotReady = livePlc != null && livePlc.TryGetValue("hmiZCalReady", out var zc) && zc is bool zb && !zb;
+        bool hasAlarm  = livePlc != null && livePlc.TryGetValue("activeAlarms", out var ac) && Convert.ToInt32(ac) > 0;
+
+        if (zNotReady || q.Contains("Z") || q.Contains("示教") || q.Contains("标定") || q.Contains("调平") || q.Contains("刮纸") || q.Contains("划破"))
+            cards.Add(new RagJumpCard { Screen = "02", Label = "前往 02 Z 轴示教标定", Reason = "执行四键对刀或三点平面调平（只读导航）" });
+        if (q.Contains("参数") || q.Contains("DI-") || q.Contains("IO") || q.Contains("延时") || q.Contains("软限位") || q.Contains("ErrID"))
+            cards.Add(new RagJumpCard { Screen = "03", Label = "前往 03 参数与 I/O 诊断", Reason = "核查硬件端子、轴错误码与延时参数（只读导航）" });
+        if (hasAlarm || q.Contains("报警") || q.Contains("ALM") || q.Contains("看门狗") || q.Contains("笔芯") || q.Contains("配方") || q.Contains("权限"))
+            cards.Add(new RagJumpCard { Screen = "07", Label = "前往 07 运维中心", Reason = "确认工业报警、查看 SQLite 历史或切换角色（只读导航）" });
+        if (q.Contains("3D") || q.Contains("孪生") || q.Contains("滑台") || q.Contains("Blender"))
+            cards.Add(new RagJumpCard { Screen = "04", Label = "前往 04 3D 数字孪生", Reason = "观察三维运动学仿真与幽灵轨迹（只读导航）" });
+
+        return cards.Take(2).ToList();
+    }
 
     public RagKnowledgeEngine(string webRoot)
     {
@@ -256,8 +409,9 @@ public sealed class RagKnowledgeEngine
     {
         var sw = Stopwatch.StartNew();
         query = (query ?? string.Empty).Trim();
-        var qTokens = Tokenize(query);
-        string qLower = query.ToLowerInvariant();
+        string expandedQuery = ExpandQueryWithSynonyms(query);
+        var qTokens = Tokenize(expandedQuery);
+        string qLower = expandedQuery.ToLowerInvariant();
 
         List<RagHit> hits = new();
         List<RagMediaItem> mediaList = new();
@@ -370,11 +524,12 @@ public sealed class RagKnowledgeEngine
         return new RagRetrievalResult
         {
             Query = query,
-            Method = "BM25 + 中英文分词 + 多模态图谱",
+            Method = "BM25 + 中英文分词 + 工控同义词 + 多模态图谱",
             ElapsedMs = Math.Max(1, sw.ElapsedMilliseconds),
             TotalIndexedChunks = totalChunks,
             Hits = hits,
             Media = mediaList,
+            JumpCards = BuildControlledJumpCards(query, livePlc),
             LivePlcSnapshot = livePlc,
         };
     }
@@ -393,7 +548,16 @@ public sealed class RagKnowledgeEngine
             query = "请介绍 Micro850 三轴写字机的核心功能与操作流程";
 
         // 1. RETRIEVE FIRST — strictly before any generation!
-        var retrieval = Retrieve(query, topK: 4, livePlc: includePlcState ? livePlcSnapshot : null);
+        // Multi-turn: short follow-ups ("那 Z_Mid 呢?") inherit the previous user question for retrieval
+        string retrievalQuery = query;
+        lock (_lock)
+        {
+            var prevUser = _chatHistory.LastOrDefault(h => h.role == "user");
+            if (query.Length < 14 && !string.IsNullOrEmpty(prevUser.content))
+                retrievalQuery = prevUser.content + " " + query;
+        }
+        var retrieval = Retrieve(retrievalQuery, topK: 4, livePlc: includePlcState ? livePlcSnapshot : null);
+        retrieval.Query = query;
 
         // Optional online embedding rerank if user explicitly configured EmbeddingModel
         bool usedEmbedding = false;
@@ -445,6 +609,12 @@ public sealed class RagKnowledgeEngine
             await Task.Delay(14, ct).ConfigureAwait(false);
         }
         await sendEventAsync("done", new { ok = true, mode = "offline-extractive", hitCount = retrieval.Hits.Count }).ConfigureAwait(false);
+        lock (_lock)
+        {
+            _chatHistory.Add(("user", query));
+            _chatHistory.Add(("assistant", offlineAnswer));
+            if (_chatHistory.Count > 12) _chatHistory.RemoveRange(0, _chatHistory.Count - 12);
+        }
     }
 
     private async Task<bool> TryEmbeddingRerankAsync(
@@ -534,16 +704,20 @@ public sealed class RagKnowledgeEngine
             userContent = query;
         }
 
+        var msgList = new List<object> { new { role = "system", content = ctxSb.ToString() } };
+        lock (_lock)
+        {
+            foreach (var (r, c) in _chatHistory.TakeLast(12))
+                msgList.Add(new { role = r, content = c });
+        }
+        msgList.Add(new { role = "user", content = userContent });
+
         var reqBody = new
         {
             model = cfg.Model,
             stream = true,
             temperature = 0.2,
-            messages = new object[]
-            {
-                new { role = "system", content = ctxSb.ToString() },
-                new { role = "user", content = userContent }
-            }
+            messages = msgList.ToArray()
         };
 
         using var req = new HttpRequestMessage(HttpMethod.Post, endpoint);
@@ -557,6 +731,7 @@ public sealed class RagKnowledgeEngine
         using var stream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
         using var reader = new StreamReader(stream, Encoding.UTF8);
 
+        var ansSb = new StringBuilder();
         while (!reader.EndOfStream && !ct.IsCancellationRequested)
         {
             string line = await reader.ReadLineAsync().ConfigureAwait(false);
@@ -574,10 +749,20 @@ public sealed class RagKnowledgeEngine
                 {
                     string chunk = cEl.GetString() ?? "";
                     if (chunk.Length > 0)
+                    {
+                        ansSb.Append(chunk);
                         await sendEventAsync("delta", new { text = chunk }).ConfigureAwait(false);
+                    }
                 }
             }
             catch { }
+        }
+
+        lock (_lock)
+        {
+            _chatHistory.Add(("user", query));
+            _chatHistory.Add(("assistant", ansSb.ToString()));
+            if (_chatHistory.Count > 12) _chatHistory.RemoveRange(0, _chatHistory.Count - 12);
         }
     }
 

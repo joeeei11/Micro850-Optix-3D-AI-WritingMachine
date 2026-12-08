@@ -557,9 +557,9 @@
 
       <div class="chips-row">
         <button class="prompt-chip" data-prompt="在纸面居中偏上写“科大”，字大一点">居中写“科大”</button>
+        <button class="prompt-chip" data-prompt="竖排写“科大”">竖排“科大”</button>
         <button class="prompt-chip" data-prompt="居中写“HNUST”">写 HNUST</button>
         <button class="prompt-chip" data-prompt="居中画一颗大一点的五角星">画五角星</button>
-        <button class="prompt-chip" data-prompt="在纸面居中写一个大一点的“福”字">写“福”字</button>
       </div>
 
       <div class="composer-wrap">
@@ -593,6 +593,19 @@
           <span class="dot" style="background:currentColor;"></span>
           <span id="safe-badge-text">等待规划</span>
         </div>
+      </div>
+
+      <!-- V5.1 Multi-Source Vector & 2D Transform + Queue Toolbar -->
+      <div style="display:flex;gap:4px;padding:4px 10px;border-bottom:1px solid #EEF2F7;flex-wrap:wrap;align-items:center;">
+        <button id="btn-sig-pad" class="mini-btn" title="在下方2D网格直接手写签名">✍ 手写签名</button>
+        <button id="btn-import-vec" class="mini-btn" title="导入 .svg 或 .gcode/.nc">📂 导入 SVG/GC</button>
+        <input id="vec-file-input" type="file" accept=".svg,.gcode,.nc,.txt" style="display:none;" />
+        <button id="btn-xf-up" class="mini-btn" title="放大10%">＋</button>
+        <button id="btn-xf-dn" class="mini-btn" title="缩小10%">－</button>
+        <button id="btn-xf-rot" class="mini-btn" title="旋转15°">↻</button>
+        <button id="btn-xf-mir" class="mini-btn" title="水平镜像">⇄</button>
+        <button id="btn-q-add" class="mini-btn" style="color:#2F7D63;border-color:#A8D5C2;">+ 入队</button>
+        <button id="btn-q-next" class="mini-btn" style="color:#244A6E;border-color:#B8D0E6;">▶ 队列(0)</button>
       </div>
 
       <div class="canvas-stage">

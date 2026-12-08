@@ -220,14 +220,24 @@
     <span id="status-detail" class="status-detail">待命 · 抬笔 · -- fps</span>
   </div>
 
-  <!-- Top-Right Camera & Ink Toolbar -->
+  <!-- Top-Right Camera & V5.1 Analysis Toolbar -->
   <div id="camera-bar" class="hud-pill">
     <button class="btn btn-active-blue" data-cam="iso">等轴测</button>
     <button class="btn" data-cam="top">俯视</button>
     <button class="btn" data-cam="side">侧视</button>
     <button class="btn" data-cam="reset">复位</button>
     <span class="sep"></span>
-    <button id="btn-clear-ink" class="btn btn-outline">清除 3D 墨迹</button>
+    <button id="btn-toggle-ghost" class="btn btn-active-blue">幽灵预演</button>
+    <button id="btn-toggle-env" class="btn btn-active-blue">安全包络</button>
+    <button id="btn-clear-ink" class="btn btn-outline">清除墨迹</button>
+  </div>
+
+  <!-- V5.1 Bottom-Right Time-Travel Replay Scrubber -->
+  <div id="replay-bar" class="hud-pill" style="bottom: 52px; right: 12px; gap: 6px; padding: 4px 10px;">
+    <span class="bar-label" id="lbl-replay">回放:</span>
+    <input id="replay-slider" type="range" min="0" max="0" value="0" style="width: 110px; accent-color: #3B6E9C;" />
+    <span id="replay-info" class="status-detail">0 帧</span>
+    <button id="btn-replay-live" class="btn btn-outline" style="padding: 2px 7px; font-size: 11px;">实时</button>
   </div>
 
   <!-- Bottom-Left Coordinate Triad -->

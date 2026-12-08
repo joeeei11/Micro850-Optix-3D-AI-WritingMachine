@@ -1,6 +1,8 @@
 import * as THREE from './vendor/three.module.min.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { parseSvgToPaperStrokes, parseGcodeToPaperStrokes } from './vector-importers.js';
+import { nodesToStrokes, transformStrokes, attachSignaturePad } from './writer-canvas.js';
 
 const threadEl = document.getElementById('thread');
 const promptInput = document.getElementById('prompt-input');
@@ -634,8 +636,89 @@ document.querySelectorAll('.prompt-chip').forEach((chip) => {
 });
 
 btnClearChat.addEventListener('click', () => {
-  threadEl.innerHTML = `<div class="msg-assistant">会话已清空。请输入想要绘制的汉字、英文或简笔画，例如「居中写“科大”」或「画一颗五角星」。</div>`;
+  fetch('/api/ai/clear-chat', { method: 'POST' }).catch(() => { });
+  threadEl.innerHTML = `<div class="msg-assistant">会话与多轮记忆已清空。请输入汉字、英文或简笔画，或使用右侧手写签名板与 SVG/G-Code 导入。</div>`;
 });
+
+// ===== V5.1 Signature Pad, SVG/G-Code Import, 2D Transforms & Job Queue =====
+async function pushExternalStrokes(label, sourceMode, strokes) {
+  if (!strokes || strokes.length === 0) return;
+  try {
+    const r = await fetch('/api/ai/strokes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ label, sourceMode, strokes }),
+    });
+    const data = await r.json();
+    if (data && data.plan) applyPlan(data.plan, null);
+  } catch { }
+}
+
+const sigPad = attachSignaturePad(canvas2d, (strokes, committed) => {
+  if (committed) pushExternalStrokes('手写签名', 'signature', strokes);
+});
+
+let sigActive = false;
+const btnSigPad = document.getElementById('btn-sig-pad');
+if (btnSigPad) {
+  btnSigPad.addEventListener('click', () => {
+    sigActive = !sigActive;
+    sigPad.setEnabled(sigActive);
+    if (sigActive) sigPad.clear();
+    btnSigPad.style.background = sigActive ? '#3B6E9C' : '';
+    btnSigPad.style.color = sigActive ? '#FFFFFF' : '';
+    if (sigActive && viewMode !== '2d') tab2d.click();
+  });
+}
+
+const vecInput = document.getElementById('vec-file-input');
+const btnImportVec = document.getElementById('btn-import-vec');
+if (btnImportVec && vecInput) {
+  btnImportVec.addEventListener('click', () => vecInput.click());
+  vecInput.addEventListener('change', async () => {
+    const file = vecInput.files && vecInput.files[0];
+    if (!file) return;
+    const text = await file.text();
+    const isSvg = file.name.toLowerCase().endsWith('.svg') || text.trim().startsWith('<svg');
+    const strokes = isSvg ? parseSvgToPaperStrokes(text) : parseGcodeToPaperStrokes(text);
+    await pushExternalStrokes(file.name, isSvg ? 'svg' : 'gcode', strokes);
+    vecInput.value = '';
+  });
+}
+
+function apply2dTransform(opts) {
+  if (!currentPlan || !currentPlan.nodes) return;
+  const st = nodesToStrokes(currentPlan.nodes);
+  if (st.length === 0) return;
+  const xformed = transformStrokes(st, opts);
+  pushExternalStrokes(currentPlan.textLabel || '微调轨迹', 'transform', xformed);
+}
+document.getElementById('btn-xf-up')?.addEventListener('click', () => apply2dTransform({ scale: 1.12 }));
+document.getElementById('btn-xf-dn')?.addEventListener('click', () => apply2dTransform({ scale: 0.88 }));
+document.getElementById('btn-xf-rot')?.addEventListener('click', () => apply2dTransform({ rotDeg: 15 }));
+document.getElementById('btn-xf-mir')?.addEventListener('click', () => apply2dTransform({ mirrorX: true }));
+
+const btnQAdd = document.getElementById('btn-q-add');
+const btnQNext = document.getElementById('btn-q-next');
+async function refreshQueueBadge() {
+  try {
+    const r = await fetch('/api/ai/queue', { cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (btnQNext) btnQNext.textContent = `▶ 队列(${(d.queue || []).length})`;
+  } catch { }
+}
+btnQAdd?.addEventListener('click', async () => {
+  await fetch('/api/ai/queue/enqueue', { method: 'POST' });
+  refreshQueueBadge();
+});
+btnQNext?.addEventListener('click', async () => {
+  const r = await fetch('/api/ai/queue/next', { method: 'POST' });
+  const d = await r.json();
+  if (d && d.plan) applyPlan(d.plan, null);
+  refreshQueueBadge();
+});
+refreshQueueBadge();
 
 let lastTs = performance.now();
 function tick(now) {

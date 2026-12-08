@@ -6,11 +6,18 @@ using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using FTOptix.Alarm;
+using FTOptix.SQLiteStore;
+using FTOptix.Store;
+using FTOptix.Recipe;
+using FTOptix.DataLogger;
+using FTOptix.OPCUAServer;
 #endregion
 
 public sealed class AiLlmConfig
@@ -41,7 +48,8 @@ public sealed class AiWritingPlan
     public List<TrajectoryNode> Nodes { get; set; } = new();
     public int StrokeCount { get; set; }
     public int NodeCount => Nodes.Count;
-    public int MaxNodes { get; set; } = 100;
+    public int MaxNodes { get; set; } = 1200;
+    public int BatchCount { get; set; } = 1;
     public float MinX { get; set; }
     public float MaxX { get; set; }
     public float MinY { get; set; }
@@ -58,6 +66,7 @@ public sealed class AiWritingPlan
 public sealed class AiWriterEngine
 {
     public const int MaxPlcNodes = 100;
+    public const int MaxTotalPlanNodes = 1200;
     private const float SafeMinX = 2.0f;
     private const float SafeMaxX = 78.0f;
     private const float SafeMinY = 2.0f;
@@ -70,6 +79,99 @@ public sealed class AiWriterEngine
     private Dictionary<string, List<List<float[]>>> _zhStrokes;
     private AiLlmConfig _config;
     private AiWritingPlan _pendingPlan;
+    private ParsedIntent _lastIntent;
+    private readonly List<(string role, string content)> _chatHistory = new();
+    private readonly List<AiWritingPlan> _jobQueue = new();
+    private readonly List<AiWritingPlan> _recentHistory = new();
+
+    public void ClearConversation()
+    {
+        lock (_lock)
+        {
+            _chatHistory.Clear();
+            _lastIntent = null;
+        }
+    }
+
+    public object GetQueueAndHistory()
+    {
+        lock (_lock)
+        {
+            return new
+            {
+                queue = _jobQueue.Select(p => new { p.PlanId, p.TextLabel, p.NodeCount, p.StrokeCount, p.BatchCount, p.SourceMode }).ToList(),
+                history = _recentHistory.Take(12).Select(p => new { p.PlanId, p.TextLabel, p.NodeCount, p.StrokeCount, p.BatchCount, p.SourceMode }).ToList(),
+                pendingPlanId = _pendingPlan?.PlanId ?? ""
+            };
+        }
+    }
+
+    public (bool ok, string message) EnqueuePendingPlan()
+    {
+        lock (_lock)
+        {
+            if (_pendingPlan == null || !_pendingPlan.IsSafe)
+                return (false, "当前无可用候选轨迹可入队");
+            if (_jobQueue.Count >= 20)
+                return (false, "任务队列已达上限 (20 项)");
+            _jobQueue.Add(_pendingPlan);
+            return (true, $"已将「{_pendingPlan.TextLabel}」加入队列 (共 {_jobQueue.Count} 项)");
+        }
+    }
+
+    public AiWritingPlan LoadPlanById(string planId)
+    {
+        lock (_lock)
+        {
+            var found = _jobQueue.FirstOrDefault(p => p.PlanId == planId)
+                     ?? _recentHistory.FirstOrDefault(p => p.PlanId == planId);
+            if (found != null) _pendingPlan = found;
+            return found;
+        }
+    }
+
+    public AiWritingPlan PopNextQueuedPlan()
+    {
+        lock (_lock)
+        {
+            if (_jobQueue.Count == 0) return null;
+            var next = _jobQueue[0];
+            _jobQueue.RemoveAt(0);
+            _pendingPlan = next;
+            return next;
+        }
+    }
+
+    public void ClearQueue()
+    {
+        lock (_lock) _jobQueue.Clear();
+    }
+
+    public AiWritingPlan CompileExternalStrokesPlan(string label, string sourceMode, List<List<float[]>> paperMmStrokes)
+    {
+        var intent = new ParsedIntent
+        {
+            Mode = sourceMode,
+            Text = string.IsNullOrWhiteSpace(label) ? "自定义矢量" : label.Trim(),
+            Layout = "custom",
+            Size = "medium"
+        };
+        var plan = CompileAndValidatePlan($"[{sourceMode}] {intent.Text}", intent, paperMmStrokes ?? new(), sourceMode);
+        lock (_lock)
+        {
+            _pendingPlan = plan;
+            RecordHistoryUnlocked(plan);
+        }
+        return plan;
+    }
+
+    private void RecordHistoryUnlocked(AiWritingPlan plan)
+    {
+        if (plan == null || !plan.IsSafe) return;
+        _recentHistory.RemoveAll(p => p.PlanId == plan.PlanId);
+        _recentHistory.Insert(0, plan);
+        if (_recentHistory.Count > 15) _recentHistory.RemoveRange(15, _recentHistory.Count - 15);
+    }
 
     public AiWriterEngine(string webRoot)
     {
@@ -253,6 +355,11 @@ public sealed class AiWriterEngine
         lock (_lock)
         {
             _pendingPlan = plan;
+            _lastIntent = intent;
+            RecordHistoryUnlocked(plan);
+            _chatHistory.Add(("user", prompt));
+            _chatHistory.Add(("assistant", plan.Summary));
+            if (_chatHistory.Count > 12) _chatHistory.RemoveRange(0, _chatHistory.Count - 12);
         }
         onPlanReady?.Invoke(plan);
 
@@ -278,16 +385,20 @@ public sealed class AiWriterEngine
             "doodle 可取 none / star / heart / arrow / smile / triangle / square / diamond；" +
             "仅当用户要求非常规自定义简笔画时，才在 polylines 中给 0..100 归一化折线数组 [[[x,y],...]]。";
 
+        var msgList = new List<object> { new { role = "system", content = sysPrompt } };
+        lock (_lock)
+        {
+            foreach (var (r, c) in _chatHistory.TakeLast(10))
+                msgList.Add(new { role = r, content = c });
+        }
+        msgList.Add(new { role = "user", content = userPrompt });
+
         var reqObj = new
         {
             model = cfg.Model,
             stream = true,
             temperature = 0.2,
-            messages = new object[]
-            {
-                new { role = "system", content = sysPrompt },
-                new { role = "user", content = userPrompt }
-            }
+            messages = msgList.ToArray()
         };
 
         using var req = new HttpRequestMessage(HttpMethod.Post, endpoint);
@@ -394,17 +505,27 @@ public sealed class AiWriterEngine
             }
         }
 
-        // 2. Deterministic offline natural-language parser
+        // 2. Deterministic offline natural-language parser (supports multi-turn refinement & vertical layout)
         var res = new ParsedIntent();
-        if (prompt.Contains("偏上") || prompt.Contains("上方") || prompt.Contains("顶部")) res.Layout = "center_top";
-        else if (prompt.Contains("偏下") || prompt.Contains("下方") || prompt.Contains("底部")) res.Layout = "center_bottom";
-        else if (prompt.Contains("偏左") || prompt.Contains("靠左")) res.Layout = "left";
-        else if (prompt.Contains("偏右") || prompt.Contains("靠右")) res.Layout = "right";
-        else res.Layout = "center";
+        bool isRefine = _lastIntent != null && (prompt.Contains("再") || prompt.Contains("改") || prompt.Contains("调") || prompt.Contains("移") || prompt.Contains("放大") || prompt.Contains("缩小") || prompt.Contains("竖排") || prompt.Contains("横排"));
+        if (isRefine)
+        {
+            res.Text = _lastIntent.Text;
+            res.Layout = _lastIntent.Layout;
+            res.Size = _lastIntent.Size;
+            res.Doodle = _lastIntent.Doodle;
+        }
+
+        if (prompt.Contains("竖排") || prompt.Contains("竖写") || prompt.Contains("纵向")) res.Layout = "vertical";
+        else if (prompt.Contains("偏上") || prompt.Contains("上方") || prompt.Contains("顶部") || prompt.Contains("上移")) res.Layout = "center_top";
+        else if (prompt.Contains("偏下") || prompt.Contains("下方") || prompt.Contains("底部") || prompt.Contains("下移")) res.Layout = "center_bottom";
+        else if (prompt.Contains("偏左") || prompt.Contains("靠左") || prompt.Contains("左移")) res.Layout = "left";
+        else if (prompt.Contains("偏右") || prompt.Contains("靠右") || prompt.Contains("右移")) res.Layout = "right";
+        else if (!isRefine) res.Layout = "center";
 
         if (prompt.Contains("大一点") || prompt.Contains("大字") || prompt.Contains("放大") || prompt.Contains("最大")) res.Size = "large";
-        else if (prompt.Contains("小一点") || prompt.Contains("小字") || prompt.Contains("紧凑")) res.Size = "small";
-        else res.Size = "medium";
+        else if (prompt.Contains("小一点") || prompt.Contains("小字") || prompt.Contains("紧凑") || prompt.Contains("缩小")) res.Size = "small";
+        else if (!isRefine) res.Size = "medium";
 
         // Check geometric doodles
         if (prompt.Contains("五角星") || prompt.Contains("星星") || prompt.IndexOf("star", StringComparison.OrdinalIgnoreCase) >= 0) res.Doodle = "star";
@@ -421,7 +542,7 @@ public sealed class AiWriterEngine
         {
             res.Text = qm.Groups[1].Value.Trim();
         }
-        else if (res.Doodle == "none")
+        else if (res.Doodle == "none" && !isRefine)
         {
             // Strip common command prefixes/modifiers to isolate target text
             string cleaned = Regex.Replace(prompt,
@@ -494,45 +615,72 @@ public sealed class AiWriterEngine
             hits.Add("中(4笔)");
         }
 
-        // Layout cells horizontally into paper coordinates (mm)
+        // Layout cells horizontally OR vertically (vertical calligraphy) into paper coordinates (mm)
         int n = cells.Count;
         float sizeScale = intent.Size == "large" ? 1.0f : (intent.Size == "small" ? 0.62f : 0.82f);
-        float maxW = 70.0f * sizeScale;
-        float maxH = 44.0f * sizeScale;
-        float gapRatio = n > 1 ? 0.16f : 0.0f;
-        float cellSize = Math.Min(maxH, maxW / (n + (n - 1) * gapRatio));
-        cellSize = Math.Max(8.0f, Math.Min(38.0f, cellSize));
-        float gap = cellSize * gapRatio;
-        float totalW = n * cellSize + Math.Max(0, n - 1) * gap;
+        bool vertical = string.Equals(intent.Layout, "vertical", StringComparison.OrdinalIgnoreCase);
 
-        float startX = intent.Layout switch
+        if (vertical)
         {
-            "left"  => 6.0f,
-            "right" => Math.Max(4.0f, 74.0f - totalW),
-            _       => (80.0f - totalW) * 0.5f
-        };
-        float startY = intent.Layout switch
-        {
-            "center_top"    => Math.Max(6.0f, (60.0f - cellSize) * 0.30f),
-            "center_bottom" => Math.Min(54.0f - cellSize, (60.0f - cellSize) * 0.72f),
-            _               => (60.0f - cellSize) * 0.5f
-        };
-
-        for (int ci = 0; ci < n; ci++)
-        {
-            float ox = startX + ci * (cellSize + gap);
-            float oy = startY;
-            foreach (var st in cells[ci])
+            float maxH = 52.0f * sizeScale;
+            float gapRatioV = n > 1 ? 0.14f : 0.0f;
+            float cellV = Math.Min(36.0f, maxH / (n + (n - 1) * gapRatioV));
+            cellV = Math.Max(7.5f, cellV);
+            float gapV = cellV * gapRatioV;
+            float totalH = n * cellV + Math.Max(0, n - 1) * gapV;
+            float ox = (80.0f - cellV) * 0.5f;
+            float sy = (60.0f - totalH) * 0.5f;
+            for (int ci = 0; ci < n; ci++)
             {
-                var mapped = new List<float[]>(st.Count);
-                foreach (var pt in st)
+                float oy = sy + ci * (cellV + gapV);
+                foreach (var st in cells[ci])
                 {
-                    float x = Clamp(ox + (pt[0] / 100.0f) * cellSize, SafeMinX, SafeMaxX);
-                    float y = Clamp(oy + (pt[1] / 100.0f) * cellSize, SafeMinY, SafeMaxY);
-                    mapped.Add(new[] { x, y });
+                    var mapped = new List<float[]>(st.Count);
+                    foreach (var pt in st)
+                        mapped.Add(new[] { Clamp(ox + (pt[0] / 100.0f) * cellV, SafeMinX, SafeMaxX), Clamp(oy + (pt[1] / 100.0f) * cellV, SafeMinY, SafeMaxY) });
+                    if (mapped.Count >= 2) allStrokes.Add(mapped);
                 }
-                if (mapped.Count >= 2)
-                    allStrokes.Add(mapped);
+            }
+        }
+        else
+        {
+            float maxW = 70.0f * sizeScale;
+            float maxH = 44.0f * sizeScale;
+            float gapRatio = n > 1 ? 0.16f : 0.0f;
+            float cellSize = Math.Min(maxH, maxW / (n + (n - 1) * gapRatio));
+            cellSize = Math.Max(8.0f, Math.Min(38.0f, cellSize));
+            float gap = cellSize * gapRatio;
+            float totalW = n * cellSize + Math.Max(0, n - 1) * gap;
+
+            float startX = intent.Layout switch
+            {
+                "left"  => 6.0f,
+                "right" => Math.Max(4.0f, 74.0f - totalW),
+                _       => (80.0f - totalW) * 0.5f
+            };
+            float startY = intent.Layout switch
+            {
+                "center_top"    => Math.Max(6.0f, (60.0f - cellSize) * 0.30f),
+                "center_bottom" => Math.Min(54.0f - cellSize, (60.0f - cellSize) * 0.72f),
+                _               => (60.0f - cellSize) * 0.5f
+            };
+
+            for (int ci = 0; ci < n; ci++)
+            {
+                float ox = startX + ci * (cellSize + gap);
+                float oy = startY;
+                foreach (var st in cells[ci])
+                {
+                    var mapped = new List<float[]>(st.Count);
+                    foreach (var pt in st)
+                    {
+                        float x = Clamp(ox + (pt[0] / 100.0f) * cellSize, SafeMinX, SafeMaxX);
+                        float y = Clamp(oy + (pt[1] / 100.0f) * cellSize, SafeMinY, SafeMaxY);
+                        mapped.Add(new[] { x, y });
+                    }
+                    if (mapped.Count >= 2)
+                        allStrokes.Add(mapped);
+                }
             }
         }
 
@@ -548,22 +696,22 @@ public sealed class AiWriterEngine
         List<List<float[]>> strokes,
         string sourceMode)
     {
-        // Adaptive Douglas-Peucker simplification so total nodes <= MaxPlcNodes (including 1 return-home node)
-        int maxWorkNodes = MaxPlcNodes - 1;
+        // V5.0 Hybrid Dual-Mode: <=100 nodes single-pack atomic; >100 nodes chunked batch queue (up to 1200 nodes)
+        int maxWorkNodes = MaxTotalPlanNodes - 1;
         var working = strokes;
         float eps = 0.25f;
         string warning = "";
 
-        while (CountTotalPoints(working) > maxWorkNodes && eps <= 6.5f)
+        while (CountTotalPoints(working) > maxWorkNodes && eps <= 4.5f)
         {
             var next = new List<List<float[]>>(working.Count);
             foreach (var st in working)
                 next.Add(DouglasPeucker(st, eps));
             working = next;
-            eps += 0.45f;
+            eps += 0.35f;
         }
 
-        var nodes = new List<TrajectoryNode>(MaxPlcNodes);
+        var nodes = new List<TrajectoryNode>(Math.Min(MaxTotalPlanNodes, 256));
         int strokesUsed = 0;
         float minX = 999f, maxX = -999f, minY = 999f, maxY = -999f;
 
@@ -572,7 +720,7 @@ public sealed class AiWriterEngine
             if (st.Count < 2) continue;
             if (nodes.Count + 2 > maxWorkNodes)
             {
-                warning = $"原始轨迹点数超过 {MaxPlcNodes} 节点真机上限，已自动裁剪尾部笔画；建议精简为 1~4 个汉字。";
+                warning = $"原始轨迹点数超过 {MaxTotalPlanNodes} 节点上限，已自动裁剪尾部笔画。";
                 break;
             }
             strokesUsed++;
@@ -602,11 +750,13 @@ public sealed class AiWriterEngine
         nodes.Add(new TrajectoryNode { X = 0.0f, Y = 0.0f, Pen = false, Diag = false });
 
         if (minX > maxX) { minX = 0; maxX = 0; minY = 0; maxY = 0; }
-        bool isSafe = nodes.Count >= 2 && nodes.Count <= MaxPlcNodes &&
+        int batches = SplitIntoSafeBatches(nodes, MaxPlcNodes).Count;
+        bool isSafe = nodes.Count >= 2 && nodes.Count <= MaxTotalPlanNodes &&
                       minX >= SafeMinX - 0.1f && maxX <= SafeMaxX + 0.1f &&
                       minY >= SafeMinY - 0.1f && maxY <= SafeMaxY + 0.1f;
 
         int estSec = Math.Max(4, (int)Math.Round(nodes.Count * 0.28 + strokesUsed * 0.8));
+        string modeDesc = batches > 1 ? $"分片续传 {batches} 批" : "单包原子下发";
 
         return new AiWritingPlan
         {
@@ -614,10 +764,11 @@ public sealed class AiWriterEngine
             Prompt = prompt,
             TextLabel = intent.DisplayLabel,
             SourceMode = sourceMode,
-            Summary = $"已按标准笔顺生成「{intent.DisplayLabel}」轨迹（{strokesUsed} 笔 / {nodes.Count} 节点），坐标已严格钳位在安全纸面内。可在中间审阅路径或 3D 试写，确认后点右侧原生按钮下发。",
+            Summary = $"已按标准笔顺生成「{intent.DisplayLabel}」轨迹（{strokesUsed} 笔 / {nodes.Count} 节点 · {modeDesc}），坐标已严格钳位在安全纸面内。确认后点右侧原生按钮下发。",
             Nodes = nodes,
             StrokeCount = strokesUsed,
-            MaxNodes = MaxPlcNodes,
+            MaxNodes = MaxTotalPlanNodes,
+            BatchCount = batches,
             MinX = minX,
             MaxX = maxX,
             MinY = minY,
@@ -626,6 +777,44 @@ public sealed class AiWriterEngine
             EstimatedSeconds = estSec,
             Warning = warning,
         };
+    }
+
+    public static List<List<TrajectoryNode>> SplitIntoSafeBatches(List<TrajectoryNode> nodes, int maxPerBatch = MaxPlcNodes)
+    {
+        var result = new List<List<TrajectoryNode>>();
+        if (nodes == null || nodes.Count == 0) return result;
+        if (nodes.Count <= maxPerBatch)
+        {
+            result.Add(new List<TrajectoryNode>(nodes));
+            return result;
+        }
+
+        int start = 0;
+        while (start < nodes.Count)
+        {
+            int remaining = nodes.Count - start;
+            if (remaining <= maxPerBatch)
+            {
+                result.Add(nodes.GetRange(start, remaining));
+                break;
+            }
+
+            // Prefer splitting right before a pen-up move so batch handoff is always safely lifted
+            int cut = start + maxPerBatch;
+            int safeCut = -1;
+            for (int k = cut; k > start + 2; k--)
+            {
+                if (!nodes[k].Pen)
+                {
+                    safeCut = k;
+                    break;
+                }
+            }
+            int len = (safeCut > start + 1) ? (safeCut - start) : maxPerBatch;
+            result.Add(nodes.GetRange(start, len));
+            start += len;
+        }
+        return result;
     }
 
     private void EnsureZhLibraryLoaded()
@@ -665,7 +854,11 @@ public sealed class AiWriterEngine
             if (File.Exists(_configPath))
             {
                 var loaded = JsonSerializer.Deserialize<AiLlmConfig>(File.ReadAllText(_configPath, Encoding.UTF8));
-                if (loaded != null) return loaded;
+                if (loaded != null)
+                {
+                    loaded.ApiKey = UnprotectSecret(loaded.ApiKey);
+                    return loaded;
+                }
             }
         }
         catch { }
@@ -676,10 +869,85 @@ public sealed class AiWriterEngine
     {
         try
         {
-            var json = JsonSerializer.Serialize(cfg, new JsonSerializerOptions { WriteIndented = true });
+            var copy = new AiLlmConfig
+            {
+                Provider = cfg.Provider,
+                BaseUrl = cfg.BaseUrl,
+                Model = cfg.Model,
+                EmbeddingModel = cfg.EmbeddingModel,
+                ApiKey = ProtectSecret(cfg.ApiKey),
+                OfflineFallback = cfg.OfflineFallback
+            };
+            var json = JsonSerializer.Serialize(copy, new JsonSerializerOptions { WriteIndented = true });
             File.WriteAllText(_configPath, json, Encoding.UTF8);
         }
         catch { }
+    }
+
+    // Windows DPAPI (crypt32.dll) secret encryption with zero external NuGet packages
+    [StructLayout(LayoutKind.Sequential)]
+    private struct DATA_BLOB { public int cbData; public IntPtr pbData; }
+
+    [DllImport("crypt32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern bool CryptProtectData(ref DATA_BLOB pDataIn, string szDataDescr, IntPtr pOptionalEntropy, IntPtr pvReserved, IntPtr pPromptStruct, int dwFlags, out DATA_BLOB pDataOut);
+
+    [DllImport("crypt32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern bool CryptUnprotectData(ref DATA_BLOB pDataIn, IntPtr ppszDataDescr, IntPtr pOptionalEntropy, IntPtr pvReserved, IntPtr pPromptStruct, int dwFlags, out DATA_BLOB pDataOut);
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr LocalFree(IntPtr hMem);
+
+    private static string ProtectSecret(string plain)
+    {
+        if (string.IsNullOrEmpty(plain) || plain.StartsWith("dpapi:", StringComparison.Ordinal)) return plain ?? "";
+        if (!OperatingSystem.IsWindows()) return plain;
+        byte[] raw = Encoding.UTF8.GetBytes(plain);
+        var inBlob = new DATA_BLOB { cbData = raw.Length, pbData = Marshal.AllocHGlobal(raw.Length) };
+        try
+        {
+            Marshal.Copy(raw, 0, inBlob.pbData, raw.Length);
+            if (CryptProtectData(ref inBlob, "OptixV5Key", IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, 1, out var outBlob))
+            {
+                try
+                {
+                    byte[] enc = new byte[outBlob.cbData];
+                    Marshal.Copy(outBlob.pbData, enc, 0, outBlob.cbData);
+                    return "dpapi:" + Convert.ToBase64String(enc);
+                }
+                finally { LocalFree(outBlob.pbData); }
+            }
+        }
+        catch { }
+        finally { Marshal.FreeHGlobal(inBlob.pbData); }
+        return plain;
+    }
+
+    private static string UnprotectSecret(string stored)
+    {
+        if (string.IsNullOrEmpty(stored) || !stored.StartsWith("dpapi:", StringComparison.Ordinal)) return stored ?? "";
+        if (!OperatingSystem.IsWindows()) return "";
+        try
+        {
+            byte[] enc = Convert.FromBase64String(stored.Substring(6));
+            var inBlob = new DATA_BLOB { cbData = enc.Length, pbData = Marshal.AllocHGlobal(enc.Length) };
+            try
+            {
+                Marshal.Copy(enc, 0, inBlob.pbData, enc.Length);
+                if (CryptUnprotectData(ref inBlob, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, 1, out var outBlob))
+                {
+                    try
+                    {
+                        byte[] dec = new byte[outBlob.cbData];
+                        Marshal.Copy(outBlob.pbData, dec, 0, outBlob.cbData);
+                        return Encoding.UTF8.GetString(dec);
+                    }
+                    finally { LocalFree(outBlob.pbData); }
+                }
+            }
+            finally { Marshal.FreeHGlobal(inBlob.pbData); }
+        }
+        catch { }
+        return "";
     }
 
     private static string MaskKey(string key)

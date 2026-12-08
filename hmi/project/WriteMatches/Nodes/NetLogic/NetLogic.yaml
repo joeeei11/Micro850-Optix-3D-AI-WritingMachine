@@ -22,3 +22,21 @@ Children:
     Name: CommitPendingPlanToPLC
   - Class: Method
     Name: DiscardPendingPlan
+  - Class: Method
+    Name: ToggleLocale
+  - Class: Method
+    Name: CycleUserRole
+  - Class: Method
+    Name: AckAllAlarms
+  - Class: Method
+    Name: ResetPenWearMileage
+  - Class: Method
+    Name: ToggleFaultCommLoss
+  - Class: Method
+    Name: ToggleFaultAxisError
+  - Class: Method
+    Name: ToggleHold
+  - Class: Method
+    Name: ToggleDryRun
+  - Class: Method
+    Name: ToggleSingleStep

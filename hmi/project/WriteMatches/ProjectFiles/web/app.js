@@ -1,6 +1,10 @@
 import * as THREE from './vendor/three.module.min.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { ZH_CN } from './i18n/zh-CN.js';
+import { EN_US } from './i18n/en-US.js';
+
+let activeI18n = ZH_CN;
 
 const MM = 0.001;
 const INK_Y_OFFSET = 0.0005; // 0.5 mm above PaperBed surface to prevent z-fighting
@@ -293,13 +297,20 @@ loader.load(
     }
 
     rig.penDot = createPenContactDot();
+    rig.ghostGroup = new THREE.Group();
+    rig.envGroup = createSafeEnvelopeBox();
     if (rig.paperBed) {
       rig.paperBed.add(rig.inkGroup);
       rig.paperBed.add(rig.penDot);
+      rig.paperBed.add(rig.ghostGroup);
+      rig.paperBed.add(rig.envGroup);
     } else {
       scene.add(rig.inkGroup);
       scene.add(rig.penDot);
+      scene.add(rig.ghostGroup);
+      scene.add(rig.envGroup);
     }
+    refreshGhostPreview();
 
     loadingBanner.classList.add('hidden');
   },
@@ -540,7 +551,7 @@ modeButtons.forEach((btn) => {
   });
 });
 
-// Dual-Source Read-Only Polling (GET /api/state)
+// Fallback Read-Only Polling (GET /api/state)
 let pollInFlight = false;
 async function pollPlcState() {
   if (pollInFlight) return;
@@ -548,60 +559,184 @@ async function pollPlcState() {
   try {
     const resp = await fetch('/api/state', { cache: 'no-store' });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const s = await resp.json();
-    plcOnline = true;
-
-    if (currentMode === 'live') {
-      const x = Number(s.pos1) || 0;
-      const y = Number(s.pos2) || 0;
-      const pos3 = Number(s.pos3) || 0;
-      const hmiState = Number(s.hmiState) || 0;
-      const zCur = Number(s.hmiZCurPos) || 0;
-      const zCalReady = Boolean(s.hmiZCalReady);
-      const zBottom = zCalReady ? (Number(s.hmiZBottom) || -20.0) : -20.0;
-      const curPen = Boolean(s.hmiCurPen);
-
-      let penDown = false;
-      let liftMm = 16.0;
-
-      if (hmiState !== 0) {
-        // Draw_HNUST active (writing / Z-teach / homing)
-        penDown = curPen || (zCur <= zBottom + 1.5);
-        liftMm = Math.max(0.0, Math.min(45.0, zCur - zBottom));
-        const idx = Number(s.hmiIdx) || 0;
-        targetPose.stateLabel = idx > 0
-          ? `节点 ${idx}/25 · ${penDown ? '落笔出墨' : '抬笔移位'}`
-          : (hmiState === 50 ? 'Z 轴点动对刀' : 'Z 轴归中就位');
-      } else {
-        // Legacy Action ("中") fallback: Pos3 > 5.0 means pen down
-        if (pos3 > 5.0) {
-          penDown = true;
-          liftMm = 0.0;
-          targetPose.stateLabel = '原“中”字流程 · 落笔出墨';
-        } else {
-          penDown = zCalReady && (zCur <= zBottom + 1.5);
-          liftMm = Math.max(0.0, Math.min(45.0, zCur - zBottom));
-          targetPose.stateLabel = penDown ? '待命 · 落笔位' : '待命 · 抬笔';
-        }
-      }
-
-      targetPose.xMm = x;
-      targetPose.yMm = y;
-      targetPose.liftMm = liftMm;
-      targetPose.penDown = penDown;
-    }
+    applyLiveStatePayload(await resp.json());
   } catch {
     plcOnline = false;
-    if (currentMode === 'live') {
-      targetPose.stateLabel = '等待 Twin 服务 /api/state';
-    }
   } finally {
     pollInFlight = false;
   }
 }
 
-setInterval(pollPlcState, POLL_INTERVAL_MS);
-pollPlcState();
+// V5.1 Safe Envelope Box, Ghost Trajectory Preview, SSE Push & Time-Travel Replay
+let showGhost = true;
+let showEnv = true;
+let lastGhostPlanId = '';
+let replayMode = false;
+const replayFrames = [];
+let envLineMat = null;
+
+function createSafeEnvelopeBox() {
+  const g = new THREE.Group();
+  const boxGeo = new THREE.BoxGeometry(80 * MM, 24 * MM, 60 * MM);
+  const edges = new THREE.EdgesGeometry(boxGeo);
+  envLineMat = new THREE.LineBasicMaterial({ color: 0x2F7D63, transparent: true, opacity: 0.65 });
+  const wire = new THREE.LineSegments(edges, envLineMat);
+  wire.position.set(40 * MM, 12 * MM, 30 * MM);
+  g.add(wire);
+  return g;
+}
+
+async function refreshGhostPreview() {
+  if (!rig.ghostGroup) return;
+  try {
+    const r = await fetch('/api/ai/pending', { cache: 'no-store' });
+    if (!r.ok) return;
+    const data = await r.json();
+    const plan = data.plan;
+    if (!plan || !plan.nodes || plan.nodes.length < 2) return;
+    if (plan.planId === lastGhostPlanId) return;
+    lastGhostPlanId = plan.planId;
+
+    while (rig.ghostGroup.children.length > 0) {
+      const c = rig.ghostGroup.children.pop();
+      if (c.geometry) c.geometry.dispose();
+    }
+
+    const pts = [];
+    for (let i = 1; i < plan.nodes.length; i++) {
+      const a = plan.nodes[i - 1], b = plan.nodes[i];
+      if (!b.pen) continue;
+      pts.push(new THREE.Vector3(a.x * MM, INK_Y_OFFSET + 0.0007, a.y * MM));
+      pts.push(new THREE.Vector3(b.x * MM, INK_Y_OFFSET + 0.0007, b.y * MM));
+    }
+    if (pts.length >= 2) {
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = new THREE.LineDashedMaterial({ color: 0x3B6E9C, dashSize: 0.003, gapSize: 0.002, transparent: true, opacity: 0.72 });
+      const lines = new THREE.LineSegments(geo, mat);
+      lines.computeLineDistances();
+      rig.ghostGroup.add(lines);
+    }
+  } catch { }
+}
+
+const btnGhost = document.getElementById('btn-toggle-ghost');
+const btnEnv = document.getElementById('btn-toggle-env');
+const replaySlider = document.getElementById('replay-slider');
+const replayInfo = document.getElementById('replay-info');
+const btnReplayLive = document.getElementById('btn-replay-live');
+
+if (btnGhost) {
+  btnGhost.addEventListener('click', () => {
+    showGhost = !showGhost;
+    if (rig.ghostGroup) rig.ghostGroup.visible = showGhost;
+    btnGhost.classList.toggle('btn-active-blue', showGhost);
+  });
+}
+if (btnEnv) {
+  btnEnv.addEventListener('click', () => {
+    showEnv = !showEnv;
+    if (rig.envGroup) rig.envGroup.visible = showEnv;
+    btnEnv.classList.toggle('btn-active-blue', showEnv);
+  });
+}
+if (replaySlider) {
+  replaySlider.addEventListener('input', () => {
+    const idx = Number(replaySlider.value);
+    if (idx >= 0 && idx < replayFrames.length) {
+      replayMode = true;
+      const f = replayFrames[idx];
+      targetPose.xMm = f.x;
+      targetPose.yMm = f.y;
+      targetPose.liftMm = f.lift;
+      targetPose.penDown = f.pen;
+      targetPose.stateLabel = `${activeI18n.twin_replay} ${idx + 1}/${replayFrames.length}`;
+    }
+  });
+}
+if (btnReplayLive) {
+  btnReplayLive.addEventListener('click', () => { replayMode = false; });
+}
+
+function applyLiveStatePayload(s) {
+  plcOnline = true;
+  if (s.locale === 'en-US') activeI18n = EN_US;
+  else activeI18n = ZH_CN;
+  if (s.aiPlanReady) refreshGhostPreview();
+
+  if (currentMode !== 'live' || replayMode) return;
+
+  const x = Number(s.actPos1 !== undefined ? s.actPos1 : s.pos1) || 0;
+  const y = Number(s.actPos2 !== undefined ? s.actPos2 : s.pos2) || 0;
+  const cmdX = Number(s.pos1) || 0;
+  const cmdY = Number(s.pos2) || 0;
+  const devMm = Math.hypot(cmdX - x, cmdY - y);
+
+  const pos3 = Number(s.actPos3 !== undefined ? s.actPos3 : s.pos3) || 0;
+  const zCur = Number(s.hmiZCurPos) || 0;
+  const hmiState = Number(s.hmiState) || 0;
+  const zCalReady = Boolean(s.hmiZCalReady);
+  const zBottom = zCalReady ? (Number(s.hmiZBottom) || -20.0) : -20.0;
+  const curPen = Boolean(s.hmiCurPen);
+
+  let penDown = false;
+  let liftMm = 16.0;
+  if (hmiState !== 0) {
+    penDown = curPen || (zCur <= zBottom + 1.5);
+    liftMm = Math.max(0.0, Math.min(45.0, zCur - zBottom));
+    const idx = Number(s.hmiIdx) || 0;
+    const holdTag = s.hmiHold ? ' [HOLD]' : (s.hmiDryRun ? ' [DRY]' : '');
+    targetPose.stateLabel = idx > 0
+      ? `节点 ${idx}${holdTag} · Δ=${devMm.toFixed(1)}mm · ${penDown ? '落笔' : '抬笔'}`
+      : (hmiState === 50 ? 'Z 轴点动' : 'Z 轴归中');
+  } else {
+    penDown = pos3 > 5.0 || (zCalReady && zCur <= zBottom + 1.5);
+    liftMm = pos3 > 5.0 ? 0.0 : Math.max(0.0, Math.min(45.0, zCur - zBottom));
+    targetPose.stateLabel = penDown ? '待命 · 落笔位' : '待命 · 抬笔';
+  }
+
+  if (envLineMat) {
+    const oob = x < -0.5 || x > 80.5 || y < -0.5 || y > 60.5 || Boolean(s.hmiZSoftLimitHit);
+    envLineMat.color.setHex(oob ? 0xC44D4D : 0x2F7D63);
+  }
+
+  targetPose.xMm = x;
+  targetPose.yMm = y;
+  targetPose.liftMm = liftMm;
+  targetPose.penDown = penDown;
+
+  // Record replay frames while active
+  if (hmiState !== 0 || s.aiSimActive) {
+    replayFrames.push({ x, y, lift: liftMm, pen: penDown });
+    if (replayFrames.length > 2000) replayFrames.shift();
+    if (replaySlider && replayInfo) {
+      replaySlider.max = String(Math.max(0, replayFrames.length - 1));
+      replaySlider.value = String(Math.max(0, replayFrames.length - 1));
+      replayInfo.textContent = `${replayFrames.length} 帧`;
+    }
+  }
+}
+
+let sseConnected = false;
+function connectTwinSse() {
+  try {
+    const es = new EventSource('/api/twin/stream');
+    es.addEventListener('state', (ev) => {
+      sseConnected = true;
+      try { applyLiveStatePayload(JSON.parse(ev.data)); } catch { }
+    });
+    es.onerror = () => {
+      sseConnected = false;
+      plcOnline = false;
+      es.close();
+      setTimeout(connectTwinSse, 1500);
+    };
+  } catch {
+    sseConnected = false;
+  }
+}
+connectTwinSse();
+// Fallback: if the SSE channel is down (service restart / WebEngine quirk) keep the twin alive via read-only polling
+setInterval(() => { if (!sseConnected) pollPlcState(); }, 300);
 
 // Main Render Loop
 let prevTime = performance.now();
