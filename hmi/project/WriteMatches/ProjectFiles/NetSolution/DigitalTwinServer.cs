@@ -70,6 +70,7 @@ public class DigitalTwinServer : BaseNetLogic
     private volatile bool _faultInjectCommLoss;
     private volatile bool _faultInjectAxisErr;
     private int _dynSeqCounter;
+    private readonly List<(float x, float y, float z)> _bedLevelPts = new();
 
     public override void Start()
     {
@@ -290,6 +291,75 @@ public class DigitalTwinServer : BaseNetLogic
         bool next = !ReadBool("HMI_SingleStep");
         WritePlcVar("HMI_SingleStep", next);
         _opsService?.RecordAudit("ToggleSingleStep", next ? "启用单步模式 (Single-Block)" : "关闭单步模式");
+    }
+
+    // =========================================================================
+    // Three-Point Bed Leveling Teach & Plane Fitting (ADR-0009, Native Optix Only)
+    // =========================================================================
+    [ExportMethod]
+    public void RecordBedLevelPoint()
+    {
+        EnsureFolders();
+        float x = ReadFloat("HMI_ActPos1");
+        float y = ReadFloat("HMI_ActPos2");
+        float z = ReadFloat("HMI_ZCurPos");
+
+        if (_bedLevelPts.Count >= 3) _bedLevelPts.Clear();
+        _bedLevelPts.Add((x, y, z));
+
+        if (_bedLevelPts.Count < 3)
+        {
+            string msg = $"已记调平点 {_bedLevelPts.Count}/3 ({x:F1}, {y:F1}, {z:F2})";
+            SetUiString("BedLvl_StatusText", msg);
+            _opsService?.RecordAudit("BedLevelPoint", msg);
+            return;
+        }
+
+        // Solve tilted plane Z(x, y) = z0 + a*x + b*y from 3 recorded points
+        var p1 = _bedLevelPts[0];
+        var p2 = _bedLevelPts[1];
+        var p3 = _bedLevelPts[2];
+        float det = (p2.x - p1.x) * (p3.y - p1.y) - (p3.x - p1.x) * (p2.y - p1.y);
+        if (Math.Abs(det) < 10.0f)
+        {
+            _bedLevelPts.Clear();
+            SetUiString("BedLvl_StatusText", "3 点共线或过近，请分散纸面三角重测");
+            _opsService?.RecordAudit("BedLevelRejected", $"3 点共线 det={det:F2}");
+            return;
+        }
+
+        float slopeX = ((p2.z - p1.z) * (p3.y - p1.y) - (p3.z - p1.z) * (p2.y - p1.y)) / det;
+        float slopeY = ((p2.x - p1.x) * (p3.z - p1.z) - (p3.x - p1.x) * (p2.z - p1.z)) / det;
+        slopeX = Math.Clamp(slopeX, -0.03125f, 0.03125f);
+        slopeY = Math.Clamp(slopeY, -0.04166f, 0.04166f);
+
+        WritePlcVar("HMI_BedSlopeX", slopeX);
+        WritePlcVar("HMI_BedSlopeY", slopeY);
+        WritePlcVar("HMI_BedLvlEnable", true);
+
+        string doneMsg = $"3/3 拟合完成 · ax={slopeX:F4}, by={slopeY:F4}";
+        SetUiString("BedLvl_StatusText", doneMsg);
+        _opsService?.RecordAudit("BedLevelFitted", doneMsg);
+    }
+
+    [ExportMethod]
+    public void ToggleBedLeveling()
+    {
+        bool next = !ReadBool("HMI_BedLvlEnable");
+        WritePlcVar("HMI_BedLvlEnable", next);
+        SetUiString("BedLvl_StatusText", next ? "三点平面调平：已启用" : "三点平面调平：已关闭");
+        _opsService?.RecordAudit("ToggleBedLeveling", next ? "启用三点平面调平" : "关闭三点平面调平");
+    }
+
+    [ExportMethod]
+    public void ResetBedLeveling()
+    {
+        _bedLevelPts.Clear();
+        WritePlcVar("HMI_BedSlopeX", 0.0f);
+        WritePlcVar("HMI_BedSlopeY", 0.0f);
+        WritePlcVar("HMI_BedLvlEnable", false);
+        SetUiString("BedLvl_StatusText", "调平已清零 (0/3 点)");
+        _opsService?.RecordAudit("ResetBedLeveling", "清零三点平面调平斜率");
     }
 
     // =========================================================================

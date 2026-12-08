@@ -96,7 +96,7 @@ public partial class GenerateHMI : BaseNetLogic
 
             // Build all 7 Screen Types (V5.0: 01~07)
             var scrMain      = BuildScreen01Main(screensFolder, plc);
-            var scrZCal      = BuildScreen02ZCal(screensFolder, plc);
+            var scrZCal      = BuildScreen02ZCal(screensFolder, plc, uiState);
             var scrParams    = BuildScreen03Params(screensFolder, plc);
             var scrTwin      = BuildScreen04DigitalTwin(screensFolder, plc);
             var scrAiWriter  = BuildScreen05AiWriter(screensFolder, plc, uiState, scrTwin.NodeId);
@@ -672,6 +672,7 @@ public partial class GenerateHMI : BaseNetLogic
         var scr03Id       = AddUiVar("Screen03_NodeId",      OpcUa.DataTypes.NodeId, NodeId.Empty);
         var scr06Id       = AddUiVar("Screen06_NodeId",      OpcUa.DataTypes.NodeId, NodeId.Empty);
         var scr07Id       = AddUiVar("Screen07_NodeId",      OpcUa.DataTypes.NodeId, NodeId.Empty);
+        var bedLvlStatus  = AddUiVar("BedLvl_StatusText",    OpcUa.DataTypes.String, "三点平面调平：未记录 (0/3 点)");
 
         return new Dictionary<string, IUAVariable>
         {
@@ -695,6 +696,7 @@ public partial class GenerateHMI : BaseNetLogic
             ["Screen03_NodeId"]      = scr03Id,
             ["Screen06_NodeId"]      = scr06Id,
             ["Screen07_NodeId"]      = scr07Id,
+            ["BedLvl_StatusText"]    = bedLvlStatus,
         };
     }
 
@@ -880,8 +882,8 @@ public partial class GenerateHMI : BaseNetLogic
         cursorWrap.Width = 22;
         cursorWrap.Height = 22;
         xyWrap.Add(cursorWrap);
-        BindLinear(cursorWrap.LeftMarginVariable, plc["Pos1"], 5.6, 33.0);
-        BindLinear(cursorWrap.TopMarginVariable,  plc["Pos2"], 5.6, 23.0);
+        BindLinear(cursorWrap.LeftMarginVariable, plc["HMI_ActPos1"], 5.6, 33.0);
+        BindLinear(cursorWrap.TopMarginVariable,  plc["HMI_ActPos2"], 5.6, 23.0);
 
         var cursorHalo = MakeRect("CursorHalo", 0, 0, 22, 22, ColGreenHalo, ColTransparent, 0, 11);
         cursorWrap.Add(cursorHalo);
@@ -894,9 +896,9 @@ public partial class GenerateHMI : BaseNetLogic
         xyWrap.Add(MakeLabel("XYLegend", "● 绿=落笔书写   ● 蓝=抬笔空移", 316, 274, 198, 18, 10, FontWeight.Normal, ColTextMuted,
             TextHorizontalAlignment.Right, TextVerticalAlignment.Center));
 
-        // 3 Axis Readout Cards (y=354, h=96, w=166, gap=12)
-        AddAxisCard(leftCard, "CardAxisX", 16,  354, 166, 96, "X 轴 · Axis1", plc["Pos1"], plc["Status1"], plc["speed1"], "Pos1 · 速度 {0:F1}", ColBlue, ColBlueDark);
-        AddAxisCard(leftCard, "CardAxisY", 194, 354, 166, 96, "Y 轴 · Axis2", plc["Pos2"], plc["Status2"], plc["speed2"], "Pos2 · 速度 {0:F1}", ColBlue, ColBlueDark);
+        // 3 Axis Readout Cards (y=354, h=96, w=166, gap=12; bound to real ActPos1/2)
+        AddAxisCard(leftCard, "CardAxisX", 16,  354, 166, 96, "X 轴 · Axis1", plc["HMI_ActPos1"], plc["Status1"], plc["speed1"], "ActPos1 · 速 {0:F1}", ColBlue, ColBlueDark);
+        AddAxisCard(leftCard, "CardAxisY", 194, 354, 166, 96, "Y 轴 · Axis2", plc["HMI_ActPos2"], plc["Status2"], plc["speed2"], "ActPos2 · 速 {0:F1}", ColBlue, ColBlueDark);
 
         // Z Axis Card (reacts to HMI_CurPen)
         var cardZ = MakeRect("CardAxisZ", 372, 354, 166, 96, ColGreenSoft, ColGreenBorder, 1, 8);
@@ -916,49 +918,49 @@ public partial class GenerateHMI : BaseNetLogic
         BindCondText(subZ.TextVariable, plc["HMI_CurPen"], "● 落笔中 (Z_Bottom)", "○ 抬笔中 (Z_Mid)");
         BindCondColor(subZ.TextColorVariable, plc["HMI_CurPen"], ColGreen, ColTextMuted);
 
-        // ---------- RIGHT TOP CARD: 写字作业控制 ----------
-        var jobCard = MakeRect("CardJobControl", 586, 14, 420, 208, ColCard, ColBorder, 1, 10);
+        // ---------- RIGHT TOP CARD: 写字作业控制 + V5.0 CNC 运行控制条 ----------
+        var jobCard = MakeRect("CardJobControl", 586, 14, 420, 244, ColCard, ColBorder, 1, 10);
         screen.Add(jobCard);
-        jobCard.Add(MakeLabel("TitleJob", "写字作业控制 (双流程零冲突)", 16, 12, 360, 26, 14, FontWeight.Bold, ColTextPrimary));
+        jobCard.Add(MakeLabel("TitleJob", "写字作业控制 (双流程零冲突 · V5 CNC)", 16, 12, 360, 24, 13.5f, FontWeight.Bold, ColTextPrimary));
 
         // Primary Button: 绘制 "HNUST" (Momentary HMI_StartHNUST)
-        var btnHnustCard = MakeRect("CardBtnHNUST", 16, 46, 188, 84, ColBlue, ColBlueDark, 1, 9);
+        var btnHnustCard = MakeRect("CardBtnHNUST", 16, 42, 188, 78, ColBlue, ColBlueDark, 1, 9);
         jobCard.Add(btnHnustCard);
-        btnHnustCard.Add(MakeLabel("HnustSubTop", "DI-23 · ST 引擎", 14, 10, 160, 16, 10.5f, FontWeight.Medium, new Color(0xFFD6E6F5u)));
-        btnHnustCard.Add(MakeLabel("HnustMain",   "绘制 \"HNUST\"", 14, 29, 160, 26, 16, FontWeight.Bold, ColWhite));
-        btnHnustCard.Add(MakeLabel("HnustSubBot", "8 笔 · 25 点 · 斜线同步", 14, 60, 160, 16, 10, FontWeight.Normal, new Color(0xFFD6E6F5u)));
-        var btnHnust = MakeOverlayButton("BtnStartHNUST", 188, 84);
+        btnHnustCard.Add(MakeLabel("HnustSubTop", "DI-23 · ST 引擎", 14, 8, 160, 16, 10f, FontWeight.Medium, new Color(0xFFD6E6F5u)));
+        btnHnustCard.Add(MakeLabel("HnustMain",   "绘制 \"HNUST\"", 14, 26, 160, 26, 15.5f, FontWeight.Bold, ColWhite));
+        btnHnustCard.Add(MakeLabel("HnustSubBot", "8 笔 · 25 点 · 斜线同步", 14, 54, 160, 16, 9.5f, FontWeight.Normal, new Color(0xFFD6E6F5u)));
+        var btnHnust = MakeOverlayButton("BtnStartHNUST", 188, 78);
         btnHnustCard.Add(btnHnust);
         AttachMomentaryBool(btnHnust, plc["HMI_StartHNUST"]);
 
         // Secondary Button: 绘制 "中" 字 (Momentary Start_0)
-        var btnZhongCard = MakeRect("CardBtnZhong", 216, 46, 188, 84, ColWell, ColBorder, 1, 9);
+        var btnZhongCard = MakeRect("CardBtnZhong", 216, 42, 188, 78, ColWell, ColBorder, 1, 9);
         jobCard.Add(btnZhongCard);
-        btnZhongCard.Add(MakeLabel("ZhongSubTop", "DI-22 · 原有 LD", 14, 10, 160, 16, 10.5f, FontWeight.Medium, ColTextMuted));
-        btnZhongCard.Add(MakeLabel("ZhongMain",   "绘制 \"中\" 字", 14, 29, 160, 26, 16, FontWeight.Bold, ColTextPrimary));
-        btnZhongCard.Add(MakeLabel("ZhongSubBot", "4 笔 · 原课程设计流程", 14, 60, 160, 16, 10, FontWeight.Normal, ColTextMuted));
-        var btnZhong = MakeOverlayButton("BtnStartZhong", 188, 84);
+        btnZhongCard.Add(MakeLabel("ZhongSubTop", "DI-22 · 原有 LD", 14, 8, 160, 16, 10f, FontWeight.Medium, ColTextMuted));
+        btnZhongCard.Add(MakeLabel("ZhongMain",   "绘制 \"中\" 字", 14, 26, 160, 26, 15.5f, FontWeight.Bold, ColTextPrimary));
+        btnZhongCard.Add(MakeLabel("ZhongSubBot", "4 笔 · 原课程设计流程", 14, 54, 160, 16, 9.5f, FontWeight.Normal, ColTextMuted));
+        var btnZhong = MakeOverlayButton("BtnStartZhong", 188, 78);
         btnZhongCard.Add(btnZhong);
         AttachMomentaryBool(btnZhong, plc["Start_0"]);
 
         // Progress Bar Well
-        var progWell = MakeRect("ProgressWell", 16, 142, 388, 52, ColWell, ColBorder, 1, 8);
+        var progWell = MakeRect("ProgressWell", 16, 130, 388, 48, ColWell, ColBorder, 1, 8);
         jobCard.Add(progWell);
 
-        var progInfo = MakeLabel("ProgressInfo", "当前状态 State=31 · 节点 9/25", 12, 7, 260, 18, 11, FontWeight.Normal, ColTextSecond);
+        var progInfo = MakeLabel("ProgressInfo", "当前状态 State=31 · 节点 9/25", 12, 5, 260, 18, 10.5f, FontWeight.Normal, ColTextSecond);
         progWell.Add(progInfo);
-        BindStringFormat(progInfo.TextVariable, "当前状态 State={0} · 节点 {1}/25", plc["HMI_State"], plc["HMI_Idx"]);
+        BindStringFormat(progInfo.TextVariable, "当前状态 State={0} · 节点 {1}", plc["HMI_State"], plc["HMI_Idx"]);
 
-        var progPct = MakeLabel("ProgressPct", "36%", 290, 7, 86, 18, 12, FontWeight.Bold, ColBlueDark,
+        var progPct = MakeLabel("ProgressPct", "36%", 290, 5, 86, 18, 11.5f, FontWeight.Bold, ColBlueDark,
             TextHorizontalAlignment.Right, TextVerticalAlignment.Center);
         progWell.Add(progPct);
         BindStringFormat(progPct.TextVariable, "{0}%", plc["HMI_Progress"]);
 
         var gauge = InformationModel.Make<LinearGauge>("ProgressGauge");
         gauge.LeftMargin = 12;
-        gauge.TopMargin = 28;
+        gauge.TopMargin = 26;
         gauge.Width = 364;
-        gauge.Height = 16;
+        gauge.Height = 14;
         gauge.MinValue = 0;
         gauge.MaxValue = 100;
         gauge.Editable = false;
@@ -968,48 +970,95 @@ public partial class GenerateHMI : BaseNetLogic
         progWell.Add(gauge);
         gauge.ValueVariable.SetDynamicLink(plc["HMI_Progress"], DynamicLinkMode.Read);
 
+        // V5.0 Native CNC Run Control Strip (DryRun / Single-Block / Speed Override)
+        var twinSrv01 = Project.Current.Get("NetLogic/DigitalTwinServer");
+        var dryCard = MakeRect("CardDryRun", 16, 188, 112, 42, ColWell, ColBorder, 1, 7);
+        jobCard.Add(dryCard);
+        BindCondColor(dryCard.FillColorVariable, plc["HMI_DryRun"], ColBlue, ColWell);
+        var dryLbl = MakeLabel("LblDryRun", "空跑 DryRun", 0, 0, 112, 42, 11, FontWeight.Bold, ColTextSecond,
+            TextHorizontalAlignment.Center, TextVerticalAlignment.Center);
+        dryCard.Add(dryLbl);
+        BindCondText(dryLbl.TextVariable, plc["HMI_DryRun"], "● 空跑: 开", "○ 空跑: 关");
+        BindCondColor(dryLbl.TextColorVariable, plc["HMI_DryRun"], ColWhite, ColTextSecond);
+        var btnDry = MakeOverlayButton("BtnDryRun", 112, 42);
+        dryCard.Add(btnDry);
+        if (twinSrv01 != null) AttachNetLogicMethodCall(btnDry, twinSrv01.NodeId, "ToggleDryRun");
+
+        var stepCard = MakeRect("CardSingleStep", 136, 188, 112, 42, ColWell, ColBorder, 1, 7);
+        jobCard.Add(stepCard);
+        BindCondColor(stepCard.FillColorVariable, plc["HMI_SingleStep"], ColAmber, ColWell);
+        var stepLbl = MakeLabel("LblSingleStep", "单步 Step", 0, 0, 112, 42, 11, FontWeight.Bold, ColTextSecond,
+            TextHorizontalAlignment.Center, TextVerticalAlignment.Center);
+        stepCard.Add(stepLbl);
+        BindCondText(stepLbl.TextVariable, plc["HMI_SingleStep"], "● 单步: 开", "○ 单步: 关");
+        BindCondColor(stepLbl.TextColorVariable, plc["HMI_SingleStep"], ColWhite, ColTextSecond);
+        var btnStep = MakeOverlayButton("BtnSingleStep", 112, 42);
+        stepCard.Add(btnStep);
+        if (twinSrv01 != null) AttachNetLogicMethodCall(btnStep, twinSrv01.NodeId, "ToggleSingleStep");
+
+        var ovWrap = MakeRect("CardSpeedOverride", 256, 188, 148, 42, ColWell, ColBorder, 1, 7);
+        jobCard.Add(ovWrap);
+        ovWrap.Add(MakeLabel("LblOvCap", "倍率%", 6, 0, 44, 42, 10.5f, FontWeight.Bold, ColTextSecond,
+            TextHorizontalAlignment.Left, TextVerticalAlignment.Center));
+        var spinOv = InformationModel.Make<SpinBox>("SpinSpeedOverride");
+        spinOv.LeftMargin = 50;
+        spinOv.TopMargin = 6;
+        spinOv.Width = 92;
+        spinOv.Height = 30;
+        spinOv.MinValue = 25;
+        spinOv.MaxValue = 200;
+        spinOv.Increment = 5;
+        spinOv.Format = "f0";
+        spinOv.Editable = true;
+        spinOv.ShowButtons = true;
+        spinOv.FontSize = 12;
+        spinOv.FontWeight = FontWeight.Bold;
+        spinOv.TextColor = ColBlueDark;
+        ovWrap.Add(spinOv);
+        spinOv.ValueVariable.SetDynamicLink(plc["HMI_SpeedOverride"], DynamicLinkMode.ReadWrite);
+
         // ---------- RIGHT BOTTOM CARD: 设备基础控制与快捷入口 ----------
-        var quickCard = MakeRect("CardQuickAccess", 586, 234, 420, 244, ColCard, ColBorder, 1, 10);
+        var quickCard = MakeRect("CardQuickAccess", 586, 268, 420, 210, ColCard, ColBorder, 1, 10);
         screen.Add(quickCard);
-        quickCard.Add(MakeLabel("TitleQuick", "设备基础控制与快捷入口", 16, 12, 360, 26, 14, FontWeight.Bold, ColTextPrimary));
+        quickCard.Add(MakeLabel("TitleQuick", "设备基础控制与快捷入口", 16, 10, 360, 24, 13.5f, FontWeight.Bold, ColTextPrimary));
 
         // Tile 1 (Read-Only): 上电 / 原地置零 (DI-19 / DO-18)
-        var tileHome = MakeRect("TilePowerHome", 16, 46, 188, 84, ColGreenSoft, ColGreenBorder, 1, 9);
+        var tileHome = MakeRect("TilePowerHome", 16, 42, 188, 72, ColGreenSoft, ColGreenBorder, 1, 9);
         quickCard.Add(tileHome);
         BindCondColor(tileHome.FillColorVariable,   plc["DO_18"], ColGreenSoft, ColWell);
         BindCondColor(tileHome.BorderColorVariable, plc["DO_18"], ColGreenBorder, ColBorder);
         AddLed(tileHome, "LedDI19Tile", 168, 10, 10, ColGreen, plc["DI_19"]);
-        tileHome.Add(MakeLabel("TitleHome", "上电 / 原地置零", 10, 20, 168, 22, 13.5f, FontWeight.Bold, ColGreen,
+        tileHome.Add(MakeLabel("TitleHome", "上电 / 原地置零", 10, 14, 168, 22, 13f, FontWeight.Bold, ColGreen,
             TextHorizontalAlignment.Center, TextVerticalAlignment.Center));
-        tileHome.Add(MakeLabel("SubHome", "长按柜门 DI-19 ≥ 1s (Mode 4)", 8, 46, 172, 20, 10, FontWeight.Normal, ColGreen,
+        tileHome.Add(MakeLabel("SubHome", "长按柜门 DI-19 ≥ 1s (Mode 4)", 8, 40, 172, 18, 9.5f, FontWeight.Normal, ColGreen,
             TextHorizontalAlignment.Center, TextVerticalAlignment.Center));
 
         // Tile 2 (Read-Only): 故障复位 (DI-20)
-        var tileReset = MakeRect("TileReset", 216, 46, 188, 84, ColAmberSoft, ColAmberBorder, 1, 9);
+        var tileReset = MakeRect("TileReset", 216, 42, 188, 72, ColAmberSoft, ColAmberBorder, 1, 9);
         quickCard.Add(tileReset);
         AddLed(tileReset, "LedDI20Tile", 168, 10, 10, ColAmber, plc["DI_20"]);
-        tileReset.Add(MakeLabel("TitleReset", "故障复位", 10, 20, 168, 22, 13.5f, FontWeight.Bold, ColAmber,
+        tileReset.Add(MakeLabel("TitleReset", "故障复位", 10, 14, 168, 22, 13f, FontWeight.Bold, ColAmber,
             TextHorizontalAlignment.Center, TextVerticalAlignment.Center));
-        tileReset.Add(MakeLabel("SubReset", "柜门 DI-20 · MC_Reset 三轴", 8, 46, 172, 20, 10, FontWeight.Normal, ColAmber,
+        tileReset.Add(MakeLabel("SubReset", "柜门 DI-20 · MC_Reset 三轴", 8, 40, 172, 18, 9.5f, FontWeight.Normal, ColAmber,
             TextHorizontalAlignment.Center, TextVerticalAlignment.Center));
 
         // Tile 3 (Nav Button): Z 轴示教标定 ->
-        var tileZNav = MakeRect("TileNavZCal", 16, 142, 188, 84, ColBlueSoft, ColBlueBorder, 1, 9);
+        var tileZNav = MakeRect("TileNavZCal", 16, 124, 188, 72, ColBlueSoft, ColBlueBorder, 1, 9);
         quickCard.Add(tileZNav);
-        tileZNav.Add(MakeLabel("TitleNavZ", "Z 轴示教标定 →", 10, 20, 168, 22, 13.5f, FontWeight.Bold, ColBlueDark,
+        tileZNav.Add(MakeLabel("TitleNavZ", "Z 轴示教与调平 →", 10, 14, 168, 22, 13f, FontWeight.Bold, ColBlueDark,
             TextHorizontalAlignment.Center, TextVerticalAlignment.Center));
-        tileZNav.Add(MakeLabel("SubNavZ", "DI-24~27 对刀 / 归中", 8, 46, 172, 20, 10, FontWeight.Normal, ColBlue,
+        tileZNav.Add(MakeLabel("SubNavZ", "DI-24~27 对刀 / 三点调平", 8, 40, 172, 18, 9.5f, FontWeight.Normal, ColBlue,
             TextHorizontalAlignment.Center, TextVerticalAlignment.Center));
-        tileZNav.Add(MakeOverlayButton("BtnQuickNavZCal", 188, 84));
+        tileZNav.Add(MakeOverlayButton("BtnQuickNavZCal", 188, 72));
 
         // Tile 4 (Nav Button): 工艺参数与诊断 ->
-        var tilePNav = MakeRect("TileNavParams", 216, 142, 188, 84, ColWell, ColBorder, 1, 9);
+        var tilePNav = MakeRect("TileNavParams", 216, 124, 188, 72, ColWell, ColBorder, 1, 9);
         quickCard.Add(tilePNav);
-        tilePNav.Add(MakeLabel("TitleNavP", "工艺参数与诊断 →", 10, 20, 168, 22, 13.5f, FontWeight.Bold, ColTextPrimary,
+        tilePNav.Add(MakeLabel("TitleNavP", "工艺参数与诊断 →", 10, 14, 168, 22, 13f, FontWeight.Bold, ColTextPrimary,
             TextHorizontalAlignment.Center, TextVerticalAlignment.Center));
-        tilePNav.Add(MakeLabel("SubNavP", "字形尺寸 / 延时 / IO监视", 8, 46, 172, 20, 10, FontWeight.Normal, ColTextMuted,
+        tilePNav.Add(MakeLabel("SubNavP", "软限位 / 延时 / ErrID 监视", 8, 40, 172, 18, 9.5f, FontWeight.Normal, ColTextMuted,
             TextHorizontalAlignment.Center, TextVerticalAlignment.Center));
-        tilePNav.Add(MakeOverlayButton("BtnQuickNavParams", 188, 84));
+        tilePNav.Add(MakeOverlayButton("BtnQuickNavParams", 188, 72));
 
         return screen;
     }
@@ -1046,7 +1095,7 @@ public partial class GenerateHMI : BaseNetLogic
     // =========================================================================
     // 4. Screen 02 — Z 轴示教标定与手动微调 (1024x492)
     // =========================================================================
-    private ScreenType BuildScreen02ZCal(Folder screensFolder, Dictionary<string, IUAVariable> plc)
+    private ScreenType BuildScreen02ZCal(Folder screensFolder, Dictionary<string, IUAVariable> plc, Dictionary<string, IUAVariable> uiState)
     {
         var screen = ResetScreenType(screensFolder, "Screen02_ZCal");
 
@@ -1103,12 +1152,12 @@ public partial class GenerateHMI : BaseNetLogic
         AddZSummaryTile(leftCard, "TileZBot", 234, 384, 98, 66, "底层 Z_Bot(落)", plc["HMI_ZBottom"], ColGreenSoft, ColGreenBorder, ColGreen);
 
         // ---------- RIGHT TOP CARD: Z 轴四键示教标定台 ----------
-        var teachCard = MakeRect("CardZTeach", 380, 14, 626, 322, ColCard, ColBorder, 1, 10);
+        var teachCard = MakeRect("CardZTeach", 380, 14, 626, 282, ColCard, ColBorder, 1, 10);
         screen.Add(teachCard);
-        teachCard.Add(MakeLabel("TitleZTeach", "Z 轴四键示教标定台 (DI-24 ~ DI-27)", 16, 12, 380, 24, 14, FontWeight.Bold, ColTextPrimary));
+        teachCard.Add(MakeLabel("TitleZTeach", "Z 轴四键示教标定台 (DI-24 ~ DI-27)", 16, 10, 380, 24, 14, FontWeight.Bold, ColTextPrimary));
 
         // Top-right calibration counter pill
-        var calPill = MakeRect("CalCountPill", 456, 11, 154, 24, ColGreenSoft, ColGreenBorder, 1, 12);
+        var calPill = MakeRect("CalCountPill", 456, 9, 154, 24, ColGreenSoft, ColGreenBorder, 1, 12);
         teachCard.Add(calPill);
         BindCondColor(calPill.FillColorVariable,   plc["HMI_ZCalReady"], ColGreenSoft, ColAmberSoft);
         BindCondColor(calPill.BorderColorVariable, plc["HMI_ZCalReady"], ColGreenBorder, ColAmberBorder);
@@ -1120,35 +1169,76 @@ public partial class GenerateHMI : BaseNetLogic
         BindCondColor(calPillLbl.TextColorVariable, plc["HMI_ZCalReady"], ColGreen, ColAmber);
 
         // Workflow hint banner
-        var stepBar = MakeRect("StepHintBar", 16, 44, 594, 30, ColWell, ColBorder, 1, 6);
+        var stepBar = MakeRect("StepHintBar", 16, 40, 594, 28, ColWell, ColBorder, 1, 6);
         teachCard.Add(stepBar);
         stepBar.Add(MakeLabel("StepHintTxt", "① DI-19 置零   →   ② 24/25 点动对刀   →   ③ DI-26 记两点(自动判高低)   →   ④ DI-27 归中待命",
-            8, 0, 578, 30, 11, FontWeight.Medium, ColBlueDark, TextHorizontalAlignment.Center, TextVerticalAlignment.Center));
+            8, 0, 578, 28, 10.5f, FontWeight.Medium, ColBlueDark, TextHorizontalAlignment.Center, TextVerticalAlignment.Center));
 
-        // 4 Large Momentary Teach Buttons (2x2 Grid, w=290, h=106, gap=14)
-        AddTeachButton(teachCard, "BtnCardJogZUp",    16,  86, 290, 106, "▲ 向上移至顶层 (DI-25)", "按住持续上移 · 松手即停 (+Z_JOG_STEP)",
+        // 4 Large Momentary Teach Buttons (2x2 Grid, w=290, h=88, gap=14)
+        AddTeachButton(teachCard, "BtnCardJogZUp",    16,  76, 290, 88, "▲ 向上移至顶层 (DI-25)", "按住持续上移 · 松手即停 (+Z_JOG_STEP)",
             ColBlueSoft,  ColBlueBorder,  ColBlueDark, ColBlue,  plc["HMI_JogZUp"]);
-        AddTeachButton(teachCard, "BtnCardCalRecord", 320, 86, 290, 106, "◎ 记录当前位置 (DI-26)", "连标两点自动判别顶/底层 (Z_Top/Z_Bot)",
+        AddTeachButton(teachCard, "BtnCardCalRecord", 320, 76, 290, 88, "◎ 记录当前位置 (DI-26)", "连标两点自动判别顶/底层 (Z_Top/Z_Bot)",
             ColAmberSoft, ColAmberBorder, ColAmber,    ColAmber, plc["HMI_CalRecord"]);
-        AddTeachButton(teachCard, "BtnCardJogZDown",  16,  204, 290, 106, "▼ 向下移至底层 (DI-24)", "按住持续下移 · 松手即停 (-Z_JOG_STEP)",
+        AddTeachButton(teachCard, "BtnCardJogZDown",  16,  176, 290, 88, "▼ 向下移至底层 (DI-24)", "按住持续下移 · 松手即停 (-Z_JOG_STEP)",
             ColGreenSoft, ColGreenBorder, ColGreen,    ColGreen, plc["HMI_JogZDown"]);
-        AddTeachButton(teachCard, "BtnCardCalGoMid",  320, 204, 290, 106, "⌖ 确认标定并移至中层 (DI-27)", "自动移至 Z_Mid 待命 · 等待 DI-23 开画",
+        AddTeachButton(teachCard, "BtnCardCalGoMid",  320, 176, 290, 88, "⌖ 确认标定并移至中层 (DI-27)", "自动移至 Z_Mid 待命 · 等待 DI-23 开画",
             ColBlue,      ColBlueDark,    ColWhite,    new Color(0xFFD6E6F5u), plc["HMI_CalGoMid"]);
 
-        // ---------- RIGHT BOTTOM CARD: XY 平面手动相对微调 ----------
-        var xyJogCard = MakeRect("CardXYJog", 380, 348, 626, 130, ColCard, ColBorder, 1, 10);
-        screen.Add(xyJogCard);
-        xyJogCard.Add(MakeLabel("TitleXYJog", "XY 平面手动相对微调 (复用 Main · MC_MoveRelative)", 16, 14, 410, 22, 13.5f, FontWeight.Bold, ColTextPrimary));
+        // ---------- RIGHT MIDDLE CARD: V5.0 三点平面调平 (3-Point Bed Leveling) ----------
+        var twinSrv02 = Project.Current.Get("NetLogic/DigitalTwinServer");
+        var bedCard = MakeRect("CardBedLevel", 380, 304, 626, 56, ColCard, ColBorder, 1, 10);
+        screen.Add(bedCard);
 
-        var jogHint = MakeLabel("XYJogHint", "相对步长 ±5.0 mm · Z_JOG = 1.0 mm", 412, 14, 198, 22, 10.5f, FontWeight.Normal, ColTextMuted,
+        var btnBedRecCard = MakeRect("BtnBedRecCard", 12, 10, 126, 36, ColBlueSoft, ColBlueBorder, 1, 7);
+        bedCard.Add(btnBedRecCard);
+        btnBedRecCard.Add(MakeLabel("LblBedRec", "◎ 记调平点 (1~3)", 0, 0, 126, 36, 10.5f, FontWeight.Bold, ColBlueDark,
+            TextHorizontalAlignment.Center, TextVerticalAlignment.Center));
+        var btnBedRec = MakeOverlayButton("BtnBedRecord", 126, 36);
+        btnBedRecCard.Add(btnBedRec);
+        if (twinSrv02 != null) AttachNetLogicMethodCall(btnBedRec, twinSrv02.NodeId, "RecordBedLevelPoint");
+
+        var btnBedEnCard = MakeRect("BtnBedEnCard", 144, 10, 104, 36, ColWell, ColBorder, 1, 7);
+        bedCard.Add(btnBedEnCard);
+        BindCondColor(btnBedEnCard.FillColorVariable, plc["HMI_BedLvlEnable"], ColGreen, ColWell);
+        var lblBedEn = MakeLabel("LblBedEn", "调平: 关", 0, 0, 104, 36, 10.5f, FontWeight.Bold, ColTextSecond,
+            TextHorizontalAlignment.Center, TextVerticalAlignment.Center);
+        btnBedEnCard.Add(lblBedEn);
+        BindCondText(lblBedEn.TextVariable, plc["HMI_BedLvlEnable"], "● 调平: 开", "○ 调平: 关");
+        BindCondColor(lblBedEn.TextColorVariable, plc["HMI_BedLvlEnable"], ColWhite, ColTextSecond);
+        var btnBedEn = MakeOverlayButton("BtnBedEnable", 104, 36);
+        btnBedEnCard.Add(btnBedEn);
+        if (twinSrv02 != null) AttachNetLogicMethodCall(btnBedEn, twinSrv02.NodeId, "ToggleBedLeveling");
+
+        var btnBedClrCard = MakeRect("BtnBedClrCard", 254, 10, 68, 36, ColWell, ColBorder, 1, 7);
+        bedCard.Add(btnBedClrCard);
+        btnBedClrCard.Add(MakeLabel("LblBedClr", "清零", 0, 0, 68, 36, 10.5f, FontWeight.Bold, ColTextSecond,
+            TextHorizontalAlignment.Center, TextVerticalAlignment.Center));
+        var btnBedClr = MakeOverlayButton("BtnBedReset", 68, 36);
+        btnBedClrCard.Add(btnBedClr);
+        if (twinSrv02 != null) AttachNetLogicMethodCall(btnBedClr, twinSrv02.NodeId, "ResetBedLeveling");
+
+        var lblBedStat = MakeLabel("LblBedStatus", "三点平面调平：未记录 (0/3 点)", 330, 6, 286, 22, 10.5f, FontWeight.SemiBold, ColTextPrimary);
+        bedCard.Add(lblBedStat);
+        lblBedStat.TextVariable.SetDynamicLink(uiState["BedLvl_StatusText"], DynamicLinkMode.Read);
+
+        var lblBedSlope = MakeLabel("LblBedSlope", "斜率 ax=0.0000 · by=0.0000 (±2.5mm 限幅)", 330, 28, 286, 20, 9.5f, FontWeight.Normal, ColTextMuted);
+        bedCard.Add(lblBedSlope);
+        BindStringFormat(lblBedSlope.TextVariable, "斜率 ax={0:F4} · by={1:F4} (±2.5mm 限幅)", plc["HMI_BedSlopeX"], plc["HMI_BedSlopeY"]);
+
+        // ---------- RIGHT BOTTOM CARD: XY 平面手动相对微调 ----------
+        var xyJogCard = MakeRect("CardXYJog", 380, 368, 626, 110, ColCard, ColBorder, 1, 10);
+        screen.Add(xyJogCard);
+        xyJogCard.Add(MakeLabel("TitleXYJog", "XY 平面手动相对微调 (复用 Main · MC_MoveRelative)", 16, 10, 410, 22, 13f, FontWeight.Bold, ColTextPrimary));
+
+        var jogHint = MakeLabel("XYJogHint", "相对步长 ±5.0 mm · Z_JOG = 1.0 mm", 412, 10, 198, 22, 10.5f, FontWeight.Normal, ColTextMuted,
             TextHorizontalAlignment.Right, TextVerticalAlignment.Center);
         xyJogCard.Add(jogHint);
         BindStringFormat(jogHint.TextVariable, "相对步长 ±5.0 mm · Z_JOG = {0:F1} mm", plc["HMI_ZJogStep"]);
 
-        AddXYJogButton(xyJogCard, "BtnJogXNeg", 16,  52, 138, 58, "◀ X- 左移 (A1)", plc["dis1"], -5.0f, plc["A1"]);
-        AddXYJogButton(xyJogCard, "BtnJogXPos", 168, 52, 138, 58, "X+ 右移 (A1) ▶", plc["dis1"],  5.0f, plc["A1"]);
-        AddXYJogButton(xyJogCard, "BtnJogYNeg", 320, 52, 138, 58, "▲ Y- 上移 (A2)", plc["dis2"], -5.0f, plc["A2"]);
-        AddXYJogButton(xyJogCard, "BtnJogYPos", 472, 52, 138, 58, "▼ Y+ 下移 (A2)", plc["dis2"],  5.0f, plc["A2"]);
+        AddXYJogButton(xyJogCard, "BtnJogXNeg", 16,  42, 138, 52, "◀ X- 左移 (A1)", plc["dis1"], -5.0f, plc["A1"]);
+        AddXYJogButton(xyJogCard, "BtnJogXPos", 168, 42, 138, 52, "X+ 右移 (A1) ▶", plc["dis1"],  5.0f, plc["A1"]);
+        AddXYJogButton(xyJogCard, "BtnJogYNeg", 320, 42, 138, 52, "▲ Y- 上移 (A2)", plc["dis2"], -5.0f, plc["A2"]);
+        AddXYJogButton(xyJogCard, "BtnJogYPos", 472, 42, 138, 52, "▼ Y+ 下移 (A2)", plc["dis2"],  5.0f, plc["A2"]);
 
         return screen;
     }
@@ -1240,46 +1330,30 @@ public partial class GenerateHMI : BaseNetLogic
         AddSpinCard(leftCard, "SpinTZ",   167, 250, 140, 62, "Z 轴稳态延时 (ms)", plc["HMI_T_Z_ms"],   100, 5000, 100, "f0");
         AddSpinCard(leftCard, "SpinTGap", 318, 250, 140, 62, "步间释放间隔 (ms)", plc["HMI_T_Gap_ms"], 50,  3000, 50,  "f0");
 
-        // Bottom Info + ZJogStep Card
+        // Bottom Info + ZJogStep + V5.0 Z Soft Limits Card
         var infoWell = MakeRect("DiagInfoWell", 16, 322, 442, 128, ColWell, ColBorder, 1, 8);
         leftCard.Add(infoWell);
         AddLed(infoWell, "LedDiagActive", 12, 14, 10, ColGreen, plc["HMI_DiagActive"]);
 
-        var diagTitle = MakeLabel("LblDiagStatus", "斜线动态比例调速 (ADR-0002) · 状态：已激活", 28, 9, 260, 20, 11.5f, FontWeight.Bold, ColGreen);
+        var diagTitle = MakeLabel("LblDiagStatus", "斜线比例调速 & Z 轴软件行程限位 (V5.0)", 28, 9, 270, 20, 11.5f, FontWeight.Bold, ColGreen);
         infoWell.Add(diagTitle);
         BindCondText(diagTitle.TextVariable, plc["HMI_DiagActive"],
-            "斜线动态比例调速 (ADR-0002) · 状态：激活中",
-            "斜线动态比例调速 (ADR-0002) · 状态：待机就绪");
+            "斜线动态比例调速 · 激活中",
+            "斜线调速就绪 · Z 软限位保护中");
         BindCondColor(diagTitle.TextColorVariable, plc["HMI_DiagActive"], ColGreen, ColBlueDark);
 
-        infoWell.Add(MakeLabel("LblZJogStepCap", "Z 点动步长 (mm)", 306, 8, 124, 16, 10, FontWeight.Medium, ColTextMuted,
-            TextHorizontalAlignment.Right, TextVerticalAlignment.Center));
-        var spinZStep = InformationModel.Make<SpinBox>("SpinZJogStep");
-        spinZStep.LeftMargin = 310;
-        spinZStep.TopMargin = 26;
-        spinZStep.Width = 120;
-        spinZStep.Height = 30;
-        spinZStep.MinValue = 0.2;
-        spinZStep.MaxValue = 5.0;
-        spinZStep.Increment = 0.2;
-        spinZStep.Format = "f1";
-        spinZStep.Editable = true;
-        spinZStep.ShowButtons = true;
-        spinZStep.FontSize = 12;
-        spinZStep.TextColor = ColBlueDark;
-        infoWell.Add(spinZStep);
-        spinZStep.ValueVariable.SetDynamicLink(plc["HMI_ZJogStep"], DynamicLinkMode.ReadWrite);
+        AddSpinCard(infoWell, "SpinZStep",    10,  34, 136, 52, "Z 点动步长", plc["HMI_ZJogStep"],  0.2,  5.0,  0.2, "f1");
+        AddSpinCard(infoWell, "SpinZSoftMin", 153, 34, 136, 52, "Z 软下限(mm)", plc["HMI_ZSoftMin"], -45, -5,   1.0, "f1");
+        AddSpinCard(infoWell, "SpinZSoftMax", 296, 34, 136, 52, "Z 软上限(mm)", plc["HMI_ZSoftMax"],  5,   40,  1.0, "f1");
 
-        infoWell.Add(MakeLabel("LblDiagDesc", "字母 N 斜线自动快照 speed1/2 并按 |dx|:|dy| 同步分配，\n走完或急停时立即恢复原速度。",
-            12, 34, 290, 42, 10, FontWeight.Normal, ColTextSecond));
-
-        var zMapBar = MakeRect("ZMapStrip", 12, 84, 418, 32, ColCard, ColBorder, 1, 5);
+        var zMapBar = MakeRect("ZMapStrip", 10, 92, 422, 28, ColCard, ColBorder, 1, 5);
         infoWell.Add(zMapBar);
-        var zMapLbl = MakeLabel("ZMapLbl", "标定映射：Z_UP = Z_Mid (-3.0 mm) · Z_DOWN = Z_Bottom (-18.0 mm)",
-            10, 0, 398, 32, 10.5f, FontWeight.Normal, ColTextSecond, TextHorizontalAlignment.Left, TextVerticalAlignment.Center);
+        AddLed(zMapBar, "LedZSoftHit", 8, 9, 10, ColRed, plc["HMI_ZSoftLimitHit"]);
+        var zMapLbl = MakeLabel("ZMapLbl", "Z_UP=Z_Mid · Z_DOWN=Z_Bottom · 软限位正常",
+            24, 0, 392, 28, 10f, FontWeight.Normal, ColTextSecond, TextHorizontalAlignment.Left, TextVerticalAlignment.Center);
         zMapBar.Add(zMapLbl);
-        BindStringFormat(zMapLbl.TextVariable, "标定映射：Z_UP = Z_Mid ({0:F1} mm)  ·  Z_DOWN = Z_Bottom ({1:F1} mm)",
-            plc["HMI_ZMid"], plc["HMI_ZBottom"]);
+        BindStringFormat(zMapLbl.TextVariable, "Z_Mid={0:F1} · Z_Bot={1:F1} mm · 软限位触发={2}",
+            plc["HMI_ZMid"], plc["HMI_ZBottom"], plc["HMI_ZSoftLimitHit"]);
 
         // ---------- RIGHT TOP CARD: Micro850 硬件 I/O 2x5 监视矩阵 ----------
         var ioCard = MakeRect("CardHardwareIO", 506, 14, 500, 222, ColCard, ColBorder, 1, 10);
@@ -1314,20 +1388,20 @@ public partial class GenerateHMI : BaseNetLogic
         th.Add(MakeLabel("ThAxis",   "轴号",       12,  0, 96,  29, 11, FontWeight.Bold, ColTextSecond, TextHorizontalAlignment.Left, TextVerticalAlignment.Center));
         th.Add(MakeLabel("ThStatus", "使能 Status", 112, 0, 88,  29, 11, FontWeight.Bold, ColTextSecond, TextHorizontalAlignment.Left, TextVerticalAlignment.Center));
         th.Add(MakeLabel("ThDone",   "到位 Done",   206, 0, 74,  29, 11, FontWeight.Bold, ColTextSecond, TextHorizontalAlignment.Left, TextVerticalAlignment.Center));
-        th.Add(MakeLabel("ThPos",    "当前位置",    284, 0, 94,  29, 11, FontWeight.Bold, ColTextSecond, TextHorizontalAlignment.Left, TextVerticalAlignment.Center));
-        th.Add(MakeLabel("ThMode",   "运动通道",    382, 0, 80,  29, 11, FontWeight.Bold, ColTextSecond, TextHorizontalAlignment.Left, TextVerticalAlignment.Center));
+        th.Add(MakeLabel("ThPos",    "实测位置",    284, 0, 94,  29, 11, FontWeight.Bold, ColTextSecond, TextHorizontalAlignment.Left, TextVerticalAlignment.Center));
+        th.Add(MakeLabel("ThErr",    "错误码 ErrID", 382, 0, 82,  29, 11, FontWeight.Bold, ColTextSecond, TextHorizontalAlignment.Left, TextVerticalAlignment.Center));
 
-        AddServoRow(tbl, "RowAxis1", 29, "Axis1 (X)", plc["Status1"], plc["Done1"], plc["Pos1"],        "MC_Abs / Rel");
-        AddServoRow(tbl, "RowAxis2", 62, "Axis2 (Y)", plc["Status2"], plc["Done2"], plc["Pos2"],        "MC_Abs / Rel");
-        AddServoRow(tbl, "RowAxis3", 95, "Axis3 (Z)", plc["Status3"], plc["Done3"], plc["HMI_ZCurPos"], "Teach / Abs");
+        AddServoRow(tbl, "RowAxis1", 29, "Axis1 (X)", plc["Status1"], plc["Done1"], plc["HMI_ActPos1"], plc["HMI_ErrID1"]);
+        AddServoRow(tbl, "RowAxis2", 62, "Axis2 (Y)", plc["Status2"], plc["Done2"], plc["HMI_ActPos2"], plc["HMI_ErrID2"]);
+        AddServoRow(tbl, "RowAxis3", 95, "Axis3 (Z)", plc["Status3"], plc["Done3"], plc["HMI_ActPos3"], plc["HMI_ErrID3"]);
 
         var regBar = MakeRect("StateRegBar", 16, 182, 468, 34, ColWell, ColBorder, 1, 6);
         diagCard.Add(regBar);
-        var regLbl = MakeLabel("StateRegLbl", "State: 31  |  Idx: 9/25  |  CanStart: True  |  ZCalReady: True  |  Next.0: False",
-            10, 0, 448, 34, 11, FontWeight.SemiBold, ColTextPrimary, TextHorizontalAlignment.Center, TextVerticalAlignment.Center);
+        var regLbl = MakeLabel("StateRegLbl", "State: 31 | Idx: 9 | CanStart: True | CommLost: False | SoftLim: False",
+            8, 0, 452, 34, 10.5f, FontWeight.SemiBold, ColTextPrimary, TextHorizontalAlignment.Center, TextVerticalAlignment.Center);
         regBar.Add(regLbl);
-        BindStringFormat(regLbl.TextVariable, "State: {0}  |  Idx: {1}/25  |  CanStart: {2}  |  ZCalReady: {3}  |  Next.0: {4}",
-            plc["HMI_State"], plc["HMI_Idx"], plc["HMI_CanStart"], plc["HMI_ZCalReady"], plc["Next_0"]);
+        BindStringFormat(regLbl.TextVariable, "State:{0} | Idx:{1} | CanStart:{2} | CommLost:{3} | SoftLim:{4}",
+            plc["HMI_State"], plc["HMI_Idx"], plc["HMI_CanStart"], plc["HMI_CommLost"], plc["HMI_ZSoftLimitHit"]);
 
         return screen;
     }
@@ -1384,7 +1458,7 @@ public partial class GenerateHMI : BaseNetLogic
 
     private void AddServoRow(
         Rectangle tbl, string name, float y, string axisName,
-        IUAVariable statusVar, IUAVariable doneVar, IUAVariable posVar, string modeText)
+        IUAVariable statusVar, IUAVariable doneVar, IUAVariable posVar, IUAVariable errIdVar)
     {
         var row = MakeRect(name, 0, y, 468, 33, ColTransparent, ColTransparent, 0, 0);
         tbl.Add(row);
@@ -1412,8 +1486,10 @@ public partial class GenerateHMI : BaseNetLogic
         row.Add(posLbl);
         BindStringFormat(posLbl.TextVariable, "{0:F2} mm", posVar);
 
-        row.Add(MakeLabel(name + "Mode", modeText, 382, 1, 80, 32, 10, FontWeight.Normal, ColGreen,
-            TextHorizontalAlignment.Left, TextVerticalAlignment.Center));
+        var errLbl = MakeLabel(name + "Err", "0", 382, 1, 80, 32, 11, FontWeight.Bold, ColGreen,
+            TextHorizontalAlignment.Left, TextVerticalAlignment.Center);
+        row.Add(errLbl);
+        BindStringFormat(errLbl.TextVariable, "Err={0}", errIdVar);
     }
 
     // =========================================================================

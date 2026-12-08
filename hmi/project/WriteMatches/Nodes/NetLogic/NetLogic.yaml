@@ -40,3 +40,9 @@ Children:
     Name: ToggleDryRun
   - Class: Method
     Name: ToggleSingleStep
+  - Class: Method
+    Name: RecordBedLevelPoint
+  - Class: Method
+    Name: ToggleBedLeveling
+  - Class: Method
+    Name: ResetBedLeveling
