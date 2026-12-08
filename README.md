@@ -26,6 +26,16 @@
 | **05 AI 智能书写** | Codex 极简流式对话规划 + 3,755 常用汉字离线标准笔顺库 + 2D/3D 虚拟试写 + 右侧原生两阶段确认下发 |
 | **06 RAG 助手** | 内嵌 .NET 6 轻量化多模态 RAG（BM25 + 中英文分词 + 可选 Embedding RRF）、工程图谱召回、图片上传识图、Live PLC 工况诊断与 `.md/.txt/.csv` 热上传 |
 
+#### 六屏界面预览（1024 × 600 浅色工业组态 · 统一 6-Tab 导航）
+
+| 01 主监控与作业 | 02 Z 轴示教标定 |
+| :---: | :---: |
+| ![01 主监控与作业](hmi/assets/previews/01_main_light.png) | ![02 Z 轴示教标定](hmi/assets/previews/02_z_cal_light.png) |
+| **03 参数与 I/O 诊断** | **04 3D 数字孪生** |
+| ![03 参数与 I/O 诊断](hmi/assets/previews/03_params_io_light.png) | ![04 3D 数字孪生](hmi/assets/previews/04_digital_twin_light.png) |
+| **05 AI 智能书写** | **06 RAG 工业知识库** |
+| ![05 AI 智能书写](hmi/assets/previews/05_ai_writer_light.png) | ![06 RAG 工业知识库](hmi/assets/previews/06_rag_chat_light.png) |
+
 ### 3. 工业安全与隐私边界
 - **两阶段确认下发**：`04 3D 孪生`、`05 AI 书写` 与 `06 RAG 助手` 的本地 HTTP 服务（`127.0.0.1:8765`）**绝不通过 HTTP 直接写入 PLC**；AI 轨迹下发必须由用户审阅 2D/3D 试写后，点击右侧 **Optix 原生确认按钮** 调用 `CommitPendingPlanToPLC()`，校验急停与 `CanStart` 后执行（F5 无真机时自动启动本机 30 Hz 运动学仿真实现全屏联动）。
 - **100% 离线优先 & 密钥防泄露**：Three.js `0.160.0`、3,755 常用汉字标准笔顺库、145 块知识库索引与 8 张多模态工程图全部本地离线部署（零外网 CDN）；大模型 API Key 仅保存于本机 `.gitignore` 忽略的 `llm_config.json` 中，HTTP 静态文件服务对其返回 `403 Forbidden`，前端界面仅显示脱敏掩码。
