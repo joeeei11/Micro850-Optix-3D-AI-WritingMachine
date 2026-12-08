@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="522" height="296" viewBox="0 0 522 296">
+  <rect width="522" height="296" fill="#F6F8FB"/>
+  <g stroke="#E2E8F0" stroke-width="1">
+    <line x1="44" y1="34" x2="496" y2="34"/>
+    <line x1="44" y1="92" x2="496" y2="92"/>
+    <line x1="44" y1="150" x2="496" y2="150"/>
+    <line x1="44" y1="208" x2="496" y2="208"/>
+    <line x1="44" y1="266" x2="496" y2="266"/>
+    <line x1="44" y1="34" x2="44" y2="274"/>
+    <line x1="156" y1="34" x2="156" y2="274"/>
+    <line x1="268" y1="34" x2="268" y2="274"/>
+    <line x1="380" y1="34" x2="380" y2="274"/>
+    <line x1="492" y1="34" x2="492" y2="274"/>
+  </g>
+  <line x1="44" y1="34" x2="504" y2="34" stroke="#94A3B8" stroke-width="1.5"/>
+  <line x1="44" y1="34" x2="44" y2="278" stroke="#94A3B8" stroke-width="1.5"/>
+  <!-- Origin (0,0) at px (44, 34); Scale: X = 5.6 px/mm, Y = 5.6 px/mm -->
+  <circle cx="44" cy="34" r="4" fill="#2F7D63"/>
+  <circle cx="44" cy="34" r="8" fill="none" stroke="#2F7D63" stroke-width="1" opacity="0.45"/>
+  <!-- HNUST Bounding Box (X:4..66 -> x:66.4..413.6, Y:20..40 -> y:146..258) -->
+  <rect x="60" y="138" width="364" height="134" rx="4" fill="#3B6E9C" fill-opacity="0.04" stroke="#7BA0C2" stroke-width="1" stroke-dasharray="5 4"/>
+  <!-- Static Preview Template of HNUST (Dynamic pen cursor overlaid by Optix at x=44+Pos1*5.6, y=34+Pos2*5.6) -->
+  <g stroke="#7BA0C2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" opacity="0.72" fill="none">
+    <!-- H -->
+    <line x1="66.4" y1="146" x2="66.4" y2="258"/>
+    <line x1="66.4" y1="202" x2="122.4" y2="202"/>
+    <line x1="122.4" y1="146" x2="122.4" y2="258"/>
+    <!-- N -->
+    <polyline points="139.2,258 139.2,146 195.2,258 195.2,146"/>
+    <!-- U -->
+    <polyline points="212.0,146 212.0,258 268.0,258 268.0,146"/>
+    <!-- S -->
+    <polyline points="340.8,146 284.8,146 284.8,202 340.8,202 340.8,258 284.8,258"/>
+    <!-- T -->
+    <line x1="357.6" y1="146" x2="413.6" y2="146"/>
+    <line x1="385.6" y1="146" x2="385.6" y2="258"/>
+  </g>
+  <g fill="#64748B" font-family="Inter, sans-serif" font-size="10">
+    <text x="48" y="23">(0,0) 原点</text>
+    <text x="148" y="23">X=20</text>
+    <text x="260" y="23">X=40</text>
+    <text x="372" y="23">X=60</text>
+    <text x="464" y="23">+X(mm)</text>
+    <text x="10" y="150">Y=20</text>
+    <text x="10" y="262">Y=40</text>
+    <text x="64" y="131" fill="#3B6E9C" font-weight="600">HNUST 参考轨迹: X 4~66 · Y 20~40 mm</text>
+  </g>
+</svg>

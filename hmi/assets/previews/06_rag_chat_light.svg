@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="600" viewBox="0 0 1024 600">
+  <rect x="0.5" y="0.5" width="1023" height="599" rx="10" fill="#F1F4F8" stroke="#DCE3EC" stroke-width="1"/>
+  <!-- Top Header -->
+  <rect x="1" y="1" width="1022" height="55" rx="9" fill="#FFFFFF"/>
+  <line x1="1" y1="56" x2="1023" y2="56" stroke="#DCE3EC" stroke-width="1"/>
+  <rect x="18" y="14" width="28" height="28" rx="6" fill="#3B6E9C"/>
+  <text x="32" y="33" font-family="Inter, Microsoft YaHei" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">M8</text>
+  <text x="56" y="34" font-family="Inter, Microsoft YaHei" font-size="15.5" font-weight="700" fill="#1E293B">RAG 工业知识库 · 先检索后回答</text>
+  <rect x="348" y="15" width="186" height="26" rx="13" fill="#E7F4EE" stroke="#A8D5C2" stroke-width="1"/>
+  <circle cx="362" cy="28" r="4" fill="#2F7D63"/>
+  <text x="372" y="32" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#2F7D63">多模态混合 RAG · 离线就绪</text>
+  <rect x="544" y="15" width="194" height="26" rx="13" fill="#EAF1F8" stroke="#B8D0E6" stroke-width="1"/>
+  <circle cx="558" cy="28" r="4" fill="#3B6E9C"/>
+  <text x="568" y="32" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#244A6E">Live PLC 工况注入 · 只读</text>
+  <rect x="850" y="11" width="156" height="34" rx="7" fill="#C44D4D" stroke="#9E3838" stroke-width="1"/>
+  <text x="928" y="33" font-family="Inter, Microsoft YaHei" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">急停 E-STOP (DI-21)</text>
+
+  <!-- Left Panel: Codex Streaming RAG Chat (554 x 464) -->
+  <rect x="18" y="70" width="554" height="464" rx="10" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <line x1="19" y1="108" x2="571" y2="108" stroke="#EEF2F7" stroke-width="1"/>
+  <circle cx="36" cy="89" r="8" fill="#1E293B"/>
+  <text x="36" y="92.5" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">R</text>
+  <text x="50" y="93" font-family="Inter, Microsoft YaHei" font-size="12.5" font-weight="700" fill="#0F172A">Micro850 运维与架构知识助手</text>
+  <rect x="232" y="79" width="84" height="20" rx="6" fill="#E7F4EE" stroke="#A8D5C2" stroke-width="1"/>
+  <text x="274" y="93" font-family="Inter, Microsoft YaHei" font-size="10" font-weight="700" fill="#2F7D63" text-anchor="middle">先检索后回答</text>
+  <rect x="440" y="78" width="66" height="22" rx="6" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="473" y="93" font-family="Inter, Microsoft YaHei" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">⚙ 模型配置</text>
+  <rect x="512" y="78" width="48" height="22" rx="6" fill="#F8FAFC" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="536" y="93" font-family="Inter, Microsoft YaHei" font-size="10" font-weight="700" fill="#475569" text-anchor="middle">+ 清空</text>
+
+  <!-- User Message -->
+  <rect x="232" y="118" width="328" height="36" rx="11" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="246" y="140" font-family="Inter, Microsoft YaHei" font-size="11.5" fill="#0F172A">Z 轴四键示教标定怎么操作？现在标定就绪了吗？</text>
+
+  <!-- Retrieve-First Trace Rail -->
+  <circle cx="36" cy="172" r="3.5" fill="#2F7D63"/>
+  <text x="46" y="176" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#475569">先检索完成 · 8ms · 命中 4 条文档 + 1 张原理图 + 实时 PLC 快照 ▾</text>
+  <line x1="36" y1="184" x2="36" y2="236" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="46" y="196" font-family="Inter, Microsoft YaHei" font-size="10.5" fill="#2F7D63">✓ 混合召回：BM25 + 中文二元分词命中 ADR-0004 / Draw_HNUST_Guide / GLOSSARY</text>
+  <text x="46" y="214" font-family="Inter, Microsoft YaHei" font-size="10.5" fill="#3B6E9C">✓ 多模态图谱：关联召回「Z 轴丝杆示教标定原理图 (z_leadscrew_backdrop.svg)」</text>
+  <text x="46" y="232" font-family="Inter, Microsoft YaHei" font-size="10.5" fill="#475569">✓ Live PLC：HMI_ZCalReady=TRUE · Z_Bottom=-18.0 · Z_Mid=-3.0 · Z_Top=12.0 mm</text>
+
+  <!-- Cited Streaming Answer Card -->
+  <rect x="30" y="246" width="530" height="142" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="42" y="268" font-family="Inter, Microsoft YaHei" font-size="11.5" font-weight="700" fill="#0F172A">Z 轴四键示教标定流程（依据 [1] ADR-0004、[2] Draw_HNUST_Guide）：</text>
+  <text x="42" y="288" font-family="Inter, Microsoft YaHei" font-size="11" fill="#1E293B">1. 点动对刀：长按 DI-24（或 HMI_JogZDown）向下对准纸面，DI-25 向上微调 [1]。</text>
+  <text x="42" y="306" font-family="Inter, Microsoft YaHei" font-size="11" fill="#1E293B">2. 两点记录：分别在纸面底层与上方安全位按 DI-26，PLC 自动按大小区分 Z_Bottom / Z_Top [2]。</text>
+  <text x="42" y="324" font-family="Inter, Microsoft YaHei" font-size="11" fill="#1E293B">3. 自动归中：按 DI-27（HMI_CalGoMid），计算 Z_Mid 并移至中层待命，ZCalReady 置 TRUE [1]。</text>
+  <text x="42" y="346" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#2F7D63">当前实机工况：HMI_ZCalReady = TRUE（已就绪），底层 -18.0 mm / 中层 -3.0 mm。</text>
+  <rect x="42" y="358" width="112" height="20" rx="5" fill="#EAF1F8" stroke="#B8D0E6" stroke-width="1"/>
+  <text x="98" y="372" font-family="Inter, Microsoft YaHei" font-size="9.5" font-weight="700" fill="#244A6E" text-anchor="middle">[1] ADR-0004 · 96%</text>
+  <rect x="160" y="358" width="144" height="20" rx="5" fill="#EAF1F8" stroke="#B8D0E6" stroke-width="1"/>
+  <text x="232" y="372" font-family="Inter, Microsoft YaHei" font-size="9.5" font-weight="700" fill="#244A6E" text-anchor="middle">[2] Draw_HNUST_Guide · 91%</text>
+  <rect x="310" y="358" width="122" height="20" rx="5" fill="#E7F4EE" stroke="#A8D5C2" stroke-width="1"/>
+  <text x="371" y="372" font-family="Inter, Microsoft YaHei" font-size="9.5" font-weight="700" fill="#2F7D63" text-anchor="middle">Live PLC 快照已注入</text>
+
+  <!-- Quick Chips -->
+  <rect x="30" y="396" width="118" height="22" rx="11" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="89" y="411" font-family="Inter, Microsoft YaHei" font-size="10" fill="#334155" text-anchor="middle">Z 轴示教怎么操作？</text>
+  <rect x="154" y="396" width="130" height="22" rx="11" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="219" y="411" font-family="Inter, Microsoft YaHei" font-size="10" fill="#334155" text-anchor="middle">CanStart=FALSE 排查</text>
+  <rect x="290" y="396" width="116" height="22" rx="11" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="348" y="411" font-family="Inter, Microsoft YaHei" font-size="10" fill="#334155" text-anchor="middle">十字滑台 3D 结构</text>
+  <rect x="412" y="396" width="118" height="22" rx="11" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="471" y="411" font-family="Inter, Microsoft YaHei" font-size="10" fill="#334155" text-anchor="middle">DI-19~27 端子功能</text>
+
+  <!-- Composer -->
+  <rect x="30" y="426" width="530" height="96" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="44" y="451" font-family="Inter, Microsoft YaHei" font-size="11.5" fill="#94A3B8">提问设备操作、故障排查、ST 逻辑或粘贴截图进行多模态诊断...</text>
+  <rect x="42" y="486" width="84" height="24" rx="6" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="84" y="502" font-family="Inter, Microsoft YaHei" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">📎 上传图片</text>
+  <rect x="132" y="486" width="116" height="24" rx="6" fill="#E7F4EE" stroke="#A8D5C2" stroke-width="1"/>
+  <text x="190" y="502" font-family="Inter, Microsoft YaHei" font-size="10" font-weight="700" fill="#2F7D63" text-anchor="middle">● 注入 PLC 实时态</text>
+  <rect x="254" y="486" width="108" height="24" rx="6" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="308" y="502" font-family="Inter, Microsoft YaHei" font-size="10" font-weight="700" fill="#475569" text-anchor="middle">DeepSeek / 离线 ▾</text>
+  <circle cx="538" cy="498" r="14" fill="#1E293B"/>
+  <path d="M538 504 L538 492 M533.5 496.5 L538 492 L542.5 496.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- Right Panel: Retrieval Evidence & Multimodal Media Inspector (422 x 464) -->
+  <rect x="584" y="70" width="422" height="464" rx="10" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <rect x="596" y="80" width="212" height="28" rx="7" fill="#EEF2F7"/>
+  <rect x="599" y="83" width="104" height="22" rx="5" fill="#3B6E9C"/>
+  <text x="651" y="98" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">检索证据 &amp; 图谱</text>
+  <text x="755" y="98" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#475569" text-anchor="middle">知识库管理 (+导入)</text>
+
+  <!-- Live PLC Snapshot Mini Bar -->
+  <rect x="596" y="116" width="398" height="40" rx="7" fill="#E7F4EE" stroke="#A8D5C2" stroke-width="1"/>
+  <text x="608" y="133" font-family="Inter, Microsoft YaHei" font-size="10" font-weight="700" fill="#2F7D63">● Live PLC Grounding（只读实时快照）</text>
+  <text x="608" y="149" font-family="Inter, Microsoft YaHei" font-size="9.5" fill="#1E293B">CanStart=TRUE · ZCalReady=TRUE · Pos=(27.0, 40.0, -18.0) mm</text>
+
+  <!-- Multimodal Retrieved Image Card -->
+  <rect x="596" y="164" width="398" height="106" rx="8" fill="#F8FAFC" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="608" y="182" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#244A6E">🖼 多模态图谱召回（点击放大）</text>
+  <rect x="608" y="190" width="118" height="70" rx="6" fill="#EAF1F8" stroke="#B8D0E6" stroke-width="1"/>
+  <text x="667" y="229" font-family="Inter, Microsoft YaHei" font-size="10" font-weight="700" fill="#3B6E9C" text-anchor="middle">Z 轴丝杆原理图</text>
+  <text x="738" y="208" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#1E293B">z_leadscrew_backdrop.svg</text>
+  <text x="738" y="226" font-family="Inter, Microsoft YaHei" font-size="10" fill="#64748B">展示 Z 轴极性 (+Z 向上 / -Z 向下)、</text>
+  <text x="738" y="242" font-family="Inter, Microsoft YaHei" font-size="10" fill="#64748B">Z_Top / Z_Mid / Z_Bottom 三层标定关系</text>
+
+  <!-- Top-K Retrieved Chunk Cards -->
+  <rect x="596" y="278" width="398" height="76" rx="8" fill="#F8FAFC" stroke="#B8D0E6" stroke-width="1"/>
+  <text x="608" y="296" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#244A6E">[1] ADR-0004 · Z 轴四键增量点动示教标定</text>
+  <rect x="938" y="284" width="46" height="17" rx="4" fill="#E7F4EE"/>
+  <text x="961" y="296" font-family="Inter, Microsoft YaHei" font-size="9.5" font-weight="700" fill="#2F7D63" text-anchor="middle">96%</text>
+  <text x="608" y="316" font-family="Inter, Microsoft YaHei" font-size="10" fill="#475569">通过 DI-24/DI-25 按住连续微步点动对刀，DI-26 记录两点并自动识别</text>
+  <text x="608" y="332" font-family="Inter, Microsoft YaHei" font-size="10" fill="#475569">Z_Bottom / Z_Top，再由 DI-27 驱动移至中层 Z_Mid 待命...</text>
+
+  <rect x="596" y="362" width="398" height="76" rx="8" fill="#F8FAFC" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="608" y="380" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#244A6E">[2] Draw_HNUST_Guide · 四键示教与急停恢复</text>
+  <rect x="938" y="368" width="46" height="17" rx="4" fill="#EAF1F8"/>
+  <text x="961" y="380" font-family="Inter, Microsoft YaHei" font-size="9.5" font-weight="700" fill="#3B6E9C" text-anchor="middle">91%</text>
+  <text x="608" y="400" font-family="Inter, Microsoft YaHei" font-size="10" fill="#475569">未完成标定时默认 Z_UP = 0.0、Z_DOWN = -20.0；按 Home (DI-19)</text>
+  <text x="608" y="416" font-family="Inter, Microsoft YaHei" font-size="10" fill="#475569">重新置零后会同步清零 ZCalCount 与 ZCalReady 标志...</text>
+
+  <rect x="596" y="446" width="398" height="76" rx="8" fill="#F8FAFC" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="608" y="464" font-family="Inter, Microsoft YaHei" font-size="10.5" font-weight="700" fill="#244A6E">[3] GLOSSARY · 底层 / 顶层 / 中层位置定义</text>
+  <rect x="938" y="452" width="46" height="17" rx="4" fill="#F1F5F9"/>
+  <text x="961" y="464" font-family="Inter, Microsoft YaHei" font-size="9.5" font-weight="700" fill="#475569" text-anchor="middle">84%</text>
+  <text x="608" y="484" font-family="Inter, Microsoft YaHei" font-size="10" fill="#475569">Z 轴实机正向向上（往顶层）、负向向下（往底层纸面），两点较小值</text>
+  <text x="608" y="500" font-family="Inter, Microsoft YaHei" font-size="10" fill="#475569">自动归为落笔位 Z_Bottom，较大值归为顶层安全位 Z_Top...</text>
+
+  <!-- Shared 6-Tab Bottom Navigation Bar -->
+  <rect x="1" y="548" width="1022" height="51" rx="9" fill="#FFFFFF"/>
+  <line x1="1" y1="548" x2="1023" y2="548" stroke="#DCE3EC" stroke-width="1"/>
+  <rect x="16" y="558" width="104" height="32" rx="7" fill="#F6F8FB" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="68" y="578" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#475569" text-anchor="middle">01 主监控</text>
+  <rect x="126" y="558" width="112" height="32" rx="7" fill="#F6F8FB" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="182" y="578" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#475569" text-anchor="middle">02 Z 轴示教</text>
+  <rect x="244" y="558" width="110" height="32" rx="7" fill="#F6F8FB" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="299" y="578" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#475569" text-anchor="middle">03 参数 I/O</text>
+  <rect x="360" y="558" width="110" height="32" rx="7" fill="#F6F8FB" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="415" y="578" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#475569" text-anchor="middle">04 3D 孪生</text>
+  <rect x="476" y="558" width="110" height="32" rx="7" fill="#F6F8FB" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="531" y="578" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#475569" text-anchor="middle">05 AI 书写</text>
+  <rect x="592" y="558" width="116" height="32" rx="7" fill="#3B6E9C"/>
+  <text x="650" y="578" font-family="Inter, Microsoft YaHei" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">06 RAG 助手</text>
+  <text x="1008" y="578" font-family="Inter, Microsoft YaHei" font-size="10.5" fill="#64748B" text-anchor="end">轻量多模态 RAG · 仅只读 · 互锁正常</text>
+</svg>

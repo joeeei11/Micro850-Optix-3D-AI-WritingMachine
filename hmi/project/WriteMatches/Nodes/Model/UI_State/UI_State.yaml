@@ -1,0 +1,36 @@
+Name: UI_State
+Type: FolderType
+Children:
+- Name: ActiveTab
+  Id: g=9d7236797f8745e9932c80dd622ac33d
+  Type: BaseDataVariableType
+  DataType: Int32
+- Name: CurrentScreen
+  Id: g=1bc3a54d12ca4c558f1ee2515a3880f5
+  Type: BaseDataVariableType
+  DataType: NodeId
+  Value: "/Objects/WriteMatches/UI/Screens/Screen01_Main"
+- Name: AI_PlanReady
+  Id: g=9d91a5f348664c6caa60c129adc2708f
+  Type: BaseDataVariableType
+  DataType: Boolean
+- Name: AI_StatusText
+  Id: g=c0f4838c4b674135baf85696179c37dd
+  Type: BaseDataVariableType
+  DataType: String
+  Value: "等待自然语言规划..."
+- Name: AI_NodeStrokeText
+  Id: g=086bc8c47e954aef8ebbe9f3718b206c
+  Type: BaseDataVariableType
+  DataType: String
+  Value: "节点：0 / 100 · 0 笔"
+- Name: AI_BoundsText
+  Id: g=f98875494fe04b62acdfc487d26ec4a1
+  Type: BaseDataVariableType
+  DataType: String
+  Value: "范围：等待规划"
+- Name: AI_ExecModeText
+  Id: g=5abfab83628545b8b72e59dd79e4fca9
+  Type: BaseDataVariableType
+  DataType: String
+  Value: "模式：真机 / F5 自动联动"

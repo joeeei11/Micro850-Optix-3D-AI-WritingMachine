@@ -1,0 +1,24 @@
+Name: NetLogic
+Type: NetLogicCategoryFolder
+Children:
+- Name: GenerateHMI
+  Type: NetLogic
+  Children:
+  - Name: BehaviourStartPriority
+    Type: BehaviourStartPriorityVariableType
+    DataType: Byte
+    Value: 180
+  - Class: Method
+    Name: BuildLightHMI
+  - Class: Method
+    Name: BindModelToPLC
+  - Class: Method
+    Name: SetupOfflineMicro850AndBind
+- Name: DigitalTwinServer
+  Id: g=dcc6da3f082a8a430a8d850e8ee2598a
+  Type: NetLogic
+  Children:
+  - Class: Method
+    Name: CommitPendingPlanToPLC
+  - Class: Method
+    Name: DiscardPendingPlan

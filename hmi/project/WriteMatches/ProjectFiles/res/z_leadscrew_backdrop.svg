@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="316" height="330" viewBox="0 0 316 330">
+  <rect width="316" height="330" fill="#F6F8FB"/>
+  <!-- Stepper Motor -->
+  <rect x="64" y="14" width="60" height="28" rx="4" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="94" y="32" fill="#475569" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle">Z 步进电机</text>
+  <!-- Lead Screw Shaft -->
+  <rect x="88" y="42" width="12" height="236" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+  <g stroke="#94A3B8" stroke-width="1" opacity="0.8">
+    <line x1="88" y1="54" x2="100" y2="58"/><line x1="88" y1="68" x2="100" y2="72"/>
+    <line x1="88" y1="82" x2="100" y2="86"/><line x1="88" y1="96" x2="100" y2="100"/>
+    <line x1="88" y1="110" x2="100" y2="114"/><line x1="88" y1="124" x2="100" y2="128"/>
+    <line x1="88" y1="138" x2="100" y2="142"/><line x1="88" y1="152" x2="100" y2="156"/>
+    <line x1="88" y1="166" x2="100" y2="170"/><line x1="88" y1="180" x2="100" y2="184"/>
+    <line x1="88" y1="194" x2="100" y2="198"/><line x1="88" y1="208" x2="100" y2="212"/>
+    <line x1="88" y1="222" x2="100" y2="226"/><line x1="88" y1="236" x2="100" y2="240"/>
+    <line x1="88" y1="250" x2="100" y2="254"/><line x1="88" y1="264" x2="100" y2="268"/>
+  </g>
+  <!-- Safe Travel Band (Top y=74 to Bottom y=266, Mid y=170) -->
+  <rect x="116" y="74" width="12" height="192" rx="3" fill="#3B6E9C" fill-opacity="0.12" stroke="#7BA0C2" stroke-width="1"/>
+  <!-- Static Reference Rails (Dynamic carriage & live numbers overlaid by Optix!) -->
+  <line x1="48" y1="74" x2="300" y2="74" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <circle cx="122" cy="74" r="4" fill="#64748B"/>
+  <line x1="48" y1="170" x2="300" y2="170" stroke="#7BA0C2" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <circle cx="122" cy="170" r="4" fill="#3B6E9C"/>
+  <line x1="36" y1="266" x2="300" y2="266" stroke="#2F7D63" stroke-width="2"/>
+  <rect x="36" y="268" width="264" height="14" rx="2" fill="#2F7D63" fill-opacity="0.12"/>
+  <circle cx="122" cy="266" r="4.5" fill="#2F7D63"/>
+  <g fill="#64748B" font-family="Inter, sans-serif" font-size="10">
+    <text x="18" y="78">+Z</text>
+    <text x="18" y="270">-Z</text>
+  </g>
+</svg>

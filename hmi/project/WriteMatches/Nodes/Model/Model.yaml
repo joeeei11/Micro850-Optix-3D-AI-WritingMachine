@@ -1,0 +1,5 @@
+Name: Model
+Type: ModelCategoryFolder
+Children:
+- File: PLC_Interface/PLC_Interface.yaml
+- File: UI_State/UI_State.yaml
