@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAG 工业知识库 · 先检索后回答</title>
+  <style>
+    :root {
+      --bg: #F1F4F8;
+      --surface: #FFFFFF;
+      --well: #F8FAFC;
+      --muted-bg: #F1F5F9;
+      --border: #DCE3EC;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-2: #334155;
+      --text-muted: #64748B;
+      --blue: #3B6E9C;
+      --blue-dark: #244A6E;
+      --blue-soft: #EAF1F8;
+      --blue-border: #B8D0E6;
+      --green: #2F7D63;
+      --green-soft: #E7F4EE;
+      --green-border: #A8D5C2;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --red: #C44D4D;
+      --font-sans: "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "Cascadia Code", "Consolas", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 554px 1fr;
+      gap: 12px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* ===== Left Column: Codex Streaming RAG Chat ===== */
+    .codex-header {
+      height: 38px;
+      padding: 0 12px;
+      border-bottom: 1px solid #EEF2F7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .codex-title-wrap { display: flex; align-items: center; gap: 7px; }
+    .codex-logo {
+      width: 19px; height: 19px; border-radius: 50%;
+      background: #1E293B; color: #FFFFFF;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .codex-title { font-size: 12.5px; font-weight: 700; color: var(--text); }
+    .badge-green {
+      padding: 2px 7px; border-radius: 6px;
+      background: var(--green-soft); border: 1px solid var(--green-border);
+      font-size: 10px; font-weight: 700; color: var(--green);
+    }
+    .hdr-actions { display: flex; gap: 6px; }
+    .mini-btn {
+      appearance: none; border: 1px solid var(--border); background: #FFFFFF;
+      color: var(--text-2); border-radius: 6px; padding: 3px 8px;
+      font-size: 10.5px; font-weight: 600; font-family: inherit; cursor: pointer;
+    }
+    .mini-btn:hover { background: var(--well); border-color: var(--border-strong); }
+
+    .thread {
+      flex: 1; overflow-y: auto; padding: 10px 12px 6px;
+      display: flex; flex-direction: column; gap: 10px; min-height: 0;
+    }
+    .thread::-webkit-scrollbar, .panel-scroll::-webkit-scrollbar { width: 5px; }
+    .thread::-webkit-scrollbar-thumb, .panel-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+
+    .msg-user {
+      align-self: flex-end; max-width: 85%;
+      background: var(--muted-bg); border: 1px solid #E2E8F0;
+      border-radius: 11px; padding: 8px 12px;
+      color: var(--text); font-size: 11.5px; line-height: 1.45;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .msg-user img {
+      max-width: 180px; max-height: 90px; border-radius: 6px;
+      border: 1px solid var(--border); object-fit: cover; cursor: zoom-in;
+    }
+
+    .trace-box { display: flex; flex-direction: column; gap: 4px; }
+    .trace-toggle {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 10.5px; font-weight: 700; color: #475569; cursor: pointer; user-select: none;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; flex-shrink: 0; }
+    .dot.pulse { animation: pulse 1s infinite; background: var(--blue); }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .trace-steps {
+      margin-left: 3px; padding-left: 11px; border-left: 1.5px solid #CBD5E1;
+      display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; color: var(--text-muted);
+    }
+    .trace-steps.collapsed { display: none; }
+
+    .msg-assistant {
+      background: var(--well); border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 10px 12px; font-size: 11.5px; line-height: 1.58; color: #1E293B;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .msg-assistant code {
+      font-family: var(--font-mono); font-size: 10.5px;
+      background: #E2E8F0; padding: 1px 4px; border-radius: 4px; color: #0F172A;
+    }
+    .cite-btn {
+      display: inline-block; padding: 0 5px; margin: 0 2px;
+      background: var(--blue-soft); border: 1px solid var(--blue-border);
+      color: var(--blue-dark); border-radius: 4px; font-size: 10px; font-weight: 700;
+      cursor: pointer; vertical-align: baseline;
+    }
+    .cite-btn:hover { background: var(--blue); color: #FFFFFF; }
+    .cite-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .cite-pill {
+      padding: 2px 7px; border-radius: 5px; font-size: 9.5px; font-weight: 700;
+      background: var(--blue-soft); border: 1px solid var(--blue-border); color: var(--blue-dark);
+      cursor: pointer;
+    }
+    .cite-pill:hover { background: var(--blue); color: #FFFFFF; }
+
+    .chips-row {
+      padding: 4px 12px 6px; display: flex; gap: 6px; overflow-x: auto; flex-shrink: 0;
+    }
+    .prompt-chip {
+      appearance: none; border: 1px solid var(--border); background: #FFFFFF;
+      color: var(--text-2); border-radius: 12px; padding: 3px 9px;
+      font-size: 10px; font-family: inherit; cursor: pointer; white-space: nowrap;
+    }
+    .prompt-chip:hover { background: var(--blue-soft); border-color: var(--blue-border); color: var(--blue-dark); }
+
+    .composer-wrap { padding: 0 12px 10px; flex-shrink: 0; }
+    .composer {
+      background: var(--well); border: 1.2px solid var(--border-strong);
+      border-radius: 13px; padding: 7px 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .composer:focus-within { border-color: var(--blue); background: #FFFFFF; }
+    .attach-preview {
+      display: none; align-items: center; gap: 8px;
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 7px; padding: 4px 8px;
+    }
+    .attach-preview.show { display: flex; }
+    .attach-preview img { width: 34px; height: 26px; object-fit: cover; border-radius: 4px; }
+    .composer textarea {
+      width: 100%; height: 38px; border: none; outline: none; resize: none;
+      background: transparent; font-family: inherit; font-size: 11.5px; line-height: 1.45; color: var(--text);
+    }
+    .composer-bar { display: flex; align-items: center; justify-content: space-between; }
+    .composer-left { display: flex; align-items: center; gap: 6px; }
+    .toggle-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid var(--border); background: #FFFFFF; color: var(--text-2);
+      border-radius: 6px; padding: 3px 8px; font-size: 10px; font-weight: 700; cursor: pointer;
+    }
+    .toggle-pill.active { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+    .send-btn {
+      width: 28px; height: 28px; border-radius: 50%; border: none;
+      background: #1E293B; color: #FFFFFF; font-size: 14px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .send-btn:hover { background: var(--blue); }
+    .send-btn.streaming { background: var(--red); }
+
+    /* ===== Right Column: Evidence, Multimodal Media & KB Manager ===== */
+    .right-header {
+      height: 40px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #EEF2F7; flex-shrink: 0;
+    }
+    .seg-control { background: #EEF2F7; border-radius: 7px; padding: 3px; display: inline-flex; gap: 2px; }
+    .seg-btn {
+      appearance: none; border: none; background: transparent; color: #475569;
+      font-family: inherit; font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 5px; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--blue); color: #FFFFFF; }
+    .kb-stat { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+
+    .plc-strip {
+      margin: 8px 10px 0; padding: 6px 9px; border-radius: 7px;
+      background: var(--green-soft); border: 1px solid var(--green-border);
+      display: flex; flex-direction: column; gap: 2px; flex-shrink: 0;
+    }
+    .plc-strip.warn { background: var(--amber-soft); border-color: #FCD34D; }
+    .plc-strip-title { font-size: 10px; font-weight: 700; color: var(--green); }
+    .plc-strip.warn .plc-strip-title { color: var(--amber); }
+    .plc-strip-val { font-size: 9.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+    .panel-scroll {
+      flex: 1; overflow-y: auto; padding: 8px 10px 10px;
+      display: flex; flex-direction: column; gap: 8px; min-height: 0;
+    }
+
+    .section-lbl { font-size: 10.5px; font-weight: 700; color: var(--blue-dark); margin-top: 2px; }
+
+    .media-grid { display: flex; flex-direction: column; gap: 6px; }
+    .media-card {
+      display: flex; gap: 9px; background: var(--well); border: 1px solid var(--blue-border);
+      border-radius: 8px; padding: 7px; cursor: zoom-in; transition: border-color 0.15s;
+    }
+    .media-card:hover { border-color: var(--blue); background: #FFFFFF; }
+    .media-thumb {
+      width: 96px; height: 62px; border-radius: 6px; object-fit: cover;
+      background: #FFFFFF; border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .media-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .media-title { font-size: 10.5px; font-weight: 700; color: var(--text); }
+    .media-cap { font-size: 9.5px; color: var(--text-muted); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .hit-card {
+      background: var(--well); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 9px; display: flex; flex-direction: column; gap: 4px;
+      transition: border-color 0.2s, box-shadow 0.2s; cursor: pointer;
+    }
+    .hit-card.highlight { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(59,110,156,0.22); background: #FFFFFF; }
+    .hit-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .hit-title { font-size: 10.5px; font-weight: 700; color: var(--blue-dark); }
+    .hit-score {
+      padding: 1px 6px; border-radius: 4px; font-size: 9.5px; font-weight: 700;
+      background: var(--green-soft); color: var(--green); flex-shrink: 0;
+    }
+    .hit-meta { font-size: 9.5px; color: var(--text-muted); display: flex; gap: 6px; align-items: center; }
+    .hit-snippet { font-size: 10px; color: #334155; line-height: 1.48; white-space: pre-wrap; }
+
+    /* KB Upload Panel */
+    .upload-box {
+      background: var(--well); border: 1.2px dashed var(--blue-border); border-radius: 8px;
+      padding: 10px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .upload-row { display: flex; gap: 6px; align-items: center; }
+    .upload-box input[type="text"], .upload-box textarea {
+      width: 100%; border: 1px solid var(--border-strong); border-radius: 6px;
+      padding: 5px 8px; font-family: inherit; font-size: 11px; outline: none;
+    }
+    .upload-box textarea { height: 56px; resize: vertical; }
+    .btn-primary {
+      appearance: none; border: 1px solid var(--blue-dark); background: var(--blue);
+      color: #FFFFFF; border-radius: 6px; padding: 5px 10px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+    }
+    .doc-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 5px 8px; background: var(--well); border: 1px solid var(--border); border-radius: 6px; font-size: 10px;
+    }
+    .doc-cat { padding: 1px 5px; border-radius: 4px; font-size: 9px; font-weight: 700; background: var(--blue-soft); color: var(--blue-dark); margin-right: 5px; }
+    .doc-cat.custom { background: var(--green-soft); color: var(--green); }
+
+    /* Lightbox & Config Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: none; align-items: center; justify-content: center; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 440px; background: #FFFFFF; border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 9px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+    }
+    .modal h3 { margin: 0; font-size: 13.5px; }
+    .field { display: flex; flex-direction: column; gap: 3px; }
+    .field label { font-size: 10.5px; font-weight: 700; color: #475569; }
+    .field input { border: 1px solid var(--border-strong); border-radius: 7px; padding: 6px 9px; font-size: 11px; font-family: var(--font-mono); }
+    .lightbox-card {
+      max-width: 88vw; max-height: 88vh; background: #FFFFFF; border-radius: 10px;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px; align-items: center;
+    }
+    .lightbox-card img { max-width: 80vw; max-height: 70vh; border-radius: 6px; border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Left Panel: Codex Streaming Multimodal RAG Chat -->
+    <div class="card">
+      <div class="codex-header">
+        <div class="codex-title-wrap">
+          <div class="codex-logo">R</div>
+          <span class="codex-title">Micro850 运维与架构知识助手</span>
+          <span class="badge-green">先检索后回答</span>
+        </div>
+        <div class="hdr-actions">
+          <button id="btn-open-cfg" class="mini-btn">⚙ 模型配置</button>
+          <button id="btn-clear" class="mini-btn">+ 清空</button>
+        </div>
+      </div>
+
+      <div id="thread" class="thread">
+        <div class="msg-assistant">你好！我是基于 <strong>轻量化多模态 RAG</strong> 的工业知识助手，已索引本工程全部技术规范、ADR、PLC ST 代码、I/O 标签表与 8 张工程原理/3D 图谱。<br/>每次提问都会<strong>先在右侧展示命中的原文证据、相关度评分与关联工程图</strong>，再结合只读 PLC 实时工况流式作答；也支持点击「📎 上传图片」或直接 <code>Ctrl+V</code> 粘贴截图进行多模态诊断。</div>
+      </div>
+
+      <div class="chips-row">
+        <button class="prompt-chip" data-q="Z 轴四键示教标定怎么操作？现在标定就绪了吗？">Z 轴示教怎么操作？</button>
+        <button class="prompt-chip" data-q="为什么设备不能启动？CanStart=FALSE 怎么排查？">CanStart=FALSE 排查</button>
+        <button class="prompt-chip" data-q="十字滑台 3D 写字机模型层级契约是什么？怎么在 Blender 替换？">十字滑台 3D 结构</button>
+        <button class="prompt-chip" data-q="Micro850 的 DI-19 到 DI-27 和 DO-18 端子分别对应什么功能？">DI-19~27 端子功能</button>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="composer">
+          <div id="attach-preview" class="attach-preview">
+            <img id="attach-thumb" alt="附件预览" />
+            <span id="attach-name" style="font-size:10px;color:#475569;flex:1;">已附带图片（多模态视觉提问）</span>
+            <button id="btn-remove-img" class="mini-btn">✕ 移除</button>
+          </div>
+          <textarea id="query-input" placeholder="提问设备操作、故障排查、ST 逻辑或 Ctrl+V 粘贴截图进行多模态诊断..."></textarea>
+          <div class="composer-bar">
+            <div class="composer-left">
+              <input id="img-file-input" type="file" accept="image/*" style="display:none;" />
+              <button id="btn-pick-img" class="toggle-pill">📎 上传图片</button>
+              <button id="btn-plc-toggle" class="toggle-pill active">● 注入 PLC 实时态</button>
+              <button id="btn-model-pill" class="toggle-pill">离线抽取 / LLM ▾</button>
+            </div>
+            <button id="btn-send" class="send-btn" title="先检索后回答">↑</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Retrieval Evidence & Multimodal Media + KB Manager -->
+    <div class="card">
+      <div class="right-header">
+        <div class="seg-control">
+          <button id="tab-evidence" class="seg-btn active">检索证据 &amp; 图谱</button>
+          <button id="tab-kb" class="seg-btn">知识库管理 (+导入)</button>
+        </div>
+        <span id="kb-stat" class="kb-stat">145 块 · 8 图</span>
+      </div>
+
+      <div id="plc-strip" class="plc-strip">
+        <div id="plc-strip-title" class="plc-strip-title">● Live PLC Grounding（只读实时快照）</div>
+        <div id="plc-strip-val" class="plc-strip-val">正在读取 127.0.0.1:8765/api/state ...</div>
+      </div>
+
+      <!-- Tab 1: Evidence & Multimodal Media -->
+      <div id="pane-evidence" class="panel-scroll">
+        <div id="media-section" style="display:none;">
+          <div class="section-lbl">🖼 多模态图谱召回（点击放大）</div>
+          <div id="media-grid" class="media-grid" style="margin-top:5px;"></div>
+        </div>
+        <div>
+          <div id="hits-title" class="section-lbl">📄 Top-K 知识库检索命中（等待提问）</div>
+          <div id="hits-list" style="display:flex;flex-direction:column;gap:7px;margin-top:5px;">
+            <div class="hit-card">
+              <div class="hit-title">就绪 · 轻量化多模态混合检索</div>
+              <div class="hit-snippet">点击左侧快捷问题或输入任意技术问题，此处将实时展示 BM25 / 混合召回的 Top-K 原文依据、匹配度评分与关联工程图。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Knowledge Base Hot Upload Manager -->
+      <div id="pane-kb" class="panel-scroll" style="display:none;">
+        <div class="upload-box">
+          <div class="section-lbl" style="margin:0;">＋ 热上传自定义文档（.md / .txt / .csv 实时切块入库）</div>
+          <div class="upload-row">
+            <input id="doc-file-input" type="file" accept=".md,.txt,.csv" style="display:none;" />
+            <button id="btn-pick-doc" class="mini-btn">📂 选择本地文件</button>
+            <input id="doc-name-input" type="text" placeholder="或直接输入文件名，如 现场排障笔记.md" />
+          </div>
+          <textarea id="doc-content-input" placeholder="粘贴或编辑知识内容，点击「入库并建索引」后立刻可在左侧提问检索..."></textarea>
+          <div class="upload-row" style="justify-content:space-between;">
+            <span id="upload-msg" style="font-size:10px;color:#2F7D63;"></span>
+            <button id="btn-upload-doc" class="btn-primary">入库并实时建索引</button>
+          </div>
+        </div>
+        <div class="section-lbl">📚 当前已索引知识源</div>
+        <div id="doc-list" style="display:flex;flex-direction:column;gap:5px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="lightbox" class="modal-backdrop">
+    <div class="lightbox-card">
+      <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
+        <strong id="lb-title" style="font-size:12.5px;"></strong>
+        <button id="btn-lb-close" class="mini-btn">✕ 关闭</button>
+      </div>
+      <img id="lb-img" alt="工程图大图预览" />
+      <div id="lb-cap" style="font-size:10.5px;color:#475569;text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- Shared LLM + Optional Embedding Config Modal -->
+  <div id="cfg-modal" class="modal-backdrop">
+    <div class="modal">
+      <h3>RAG 大模型与可选 Embedding 配置（共享本机 llm_config.json）</h3>
+      <div class="field"><label>Provider（deepseek / qwen / openai / ollama / offline）</label><input id="cfg-provider" type="text" /></div>
+      <div class="field"><label>Base URL</label><input id="cfg-baseurl" type="text" /></div>
+      <div class="field"><label>对话 / 视觉模型（如 deepseek-chat / qwen-vl-plus / gpt-4o-mini）</label><input id="cfg-model" type="text" /></div>
+      <div class="field"><label>可选 Embedding 模型（留空则纯本地 BM25 零延迟）</label><input id="cfg-embed" type="text" placeholder="如 text-embedding-v3（可选）" /></div>
+      <div class="field"><label>API Key（留空保持原值）</label><input id="cfg-apikey" type="password" placeholder="sk-..." /></div>
+      <label style="font-size:11px;display:flex;align-items:center;gap:6px;">
+        <input id="cfg-fallback" type="checkbox" checked /> 断网或未配 Key 时自动降级本地抽取式引用回答
+      </label>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+        <button id="btn-cfg-cancel" class="mini-btn">取消</button>
+        <button id="btn-cfg-save" class="btn-primary">保存并生效</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./rag-chat.js"></script>
+</body>
+</html>
