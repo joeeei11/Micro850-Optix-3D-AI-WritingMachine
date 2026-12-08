@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 智能书写 · 自然语言路径规划</title>
+  <style>
+    :root {
+      --bg: #F1F4F8;
+      --surface: #FFFFFF;
+      --well: #F8FAFC;
+      --muted-bg: #F1F5F9;
+      --border: #DCE3EC;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-2: #334155;
+      --text-muted: #64748B;
+      --blue: #3B6E9C;
+      --blue-dark: #244A6E;
+      --blue-soft: #EAF1F8;
+      --blue-border: #B8D0E6;
+      --green: #2F7D63;
+      --green-soft: #E7F4EE;
+      --green-border: #A8D5C2;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --font-sans: "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "Cascadia Code", "Consolas", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 416px 1fr;
+      gap: 12px;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* ===== Left Panel: Codex Minimal Agent UI ===== */
+    .codex-header {
+      height: 38px;
+      padding: 0 12px;
+      border-bottom: 1px solid #EEF2F7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .codex-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .codex-logo {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1E293B;
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .codex-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .tag-pill {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--muted-bg);
+      border: 1px solid #E2E8F0;
+      font-size: 10px;
+      font-weight: 700;
+      color: #475569;
+    }
+    .hdr-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .mini-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-2);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: var(--well); border-color: var(--border-strong); }
+
+    .thread {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+    .thread::-webkit-scrollbar { width: 5px; }
+    .thread::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+
+    .msg-user {
+      align-self: flex-end;
+      max-width: 88%;
+      background: var(--muted-bg);
+      border: 1px solid #E2E8F0;
+      border-radius: 11px;
+      padding: 8px 12px;
+      color: var(--text);
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+
+    .trace-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .trace-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot.pulse { animation: pulse 1s infinite; background: var(--blue); }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .trace-steps {
+      margin-left: 3px;
+      padding-left: 11px;
+      border-left: 1.5px solid #CBD5E1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .trace-steps.collapsed { display: none; }
+    .trace-step {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 10.5px;
+      line-height: 1.4;
+    }
+    .step-ok { color: var(--green); font-weight: 700; }
+    .step-run { color: var(--blue); font-weight: 700; }
+    .step-title { color: var(--text-2); font-weight: 700; flex-shrink: 0; }
+    .step-detail { color: var(--text-muted); }
+
+    .msg-assistant {
+      background: var(--well);
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #1E293B;
+    }
+    .metrics-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .metric-chip {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: #475569;
+    }
+    .metric-chip.green { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+    .metric-chip.blue { background: var(--blue-soft); border-color: var(--blue-border); color: var(--blue-dark); }
+    .metric-chip.amber { background: var(--amber-soft); border-color: #FCD34D; color: var(--amber); }
+
+    .chips-row {
+      padding: 4px 12px 6px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .prompt-chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-2);
+      border-radius: 12px;
+      padding: 3px 9px;
+      font-size: 10px;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .prompt-chip:hover { background: var(--blue-soft); border-color: var(--blue-border); color: var(--blue-dark); }
+
+    /* Codex Signature Bottom Composer */
+    .composer-wrap {
+      padding: 0 12px 10px;
+      flex-shrink: 0;
+    }
+    .composer {
+      background: var(--well);
+      border: 1.2px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 8px 10px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .composer:focus-within { border-color: var(--blue); background: #FFFFFF; }
+    .composer textarea {
+      width: 100%;
+      height: 40px;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .composer textarea::placeholder { color: #94A3B8; }
+    .composer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .composer-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .model-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-2);
+      cursor: pointer;
+    }
+    .model-pill:hover { border-color: var(--blue-border); }
+    .fallback-pill {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--green);
+    }
+    .composer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .enter-hint { font-size: 9.5px; color: #94A3B8; }
+    .send-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: #1E293B;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+    .send-btn:hover { background: var(--blue); }
+    .send-btn.streaming { background: #C44D4D; }
+
+    /* ===== Right Panel: Dual-Mode 2D Path Grid / 3D Preview ===== */
+    .preview-header {
+      height: 40px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .seg-control {
+      background: #EEF2F7;
+      border-radius: 7px;
+      padding: 3px;
+      display: inline-flex;
+      gap: 2px;
+    }
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--blue); color: #FFFFFF; }
+
+    .safe-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+    }
+    .safe-badge.idle { background: var(--muted-bg); border-color: var(--border); color: var(--text-muted); }
+    .safe-badge.warn { background: var(--amber-soft); border-color: #FCD34D; color: var(--amber); }
+
+    .canvas-stage {
+      flex: 1;
+      margin: 0 10px 8px;
+      background: #F7F9FC;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+    #view-2d {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 6px 8px 6px;
+      min-height: 0;
+    }
+    #canvas-2d {
+      width: 100%;
+      flex: 1;
+      display: block;
+      min-height: 0;
+    }
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+      padding: 4px 4px 2px;
+      border-top: 1px solid #E2E8F0;
+      flex-shrink: 0;
+    }
+    .bounds-bar {
+      margin-top: 4px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    #view-3d {
+      position: absolute;
+      inset: 0;
+      display: none;
+    }
+    #view-3d.active { display: block; }
+
+    .sim-bar {
+      margin: 0 10px 10px;
+      height: 44px;
+      background: var(--well);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .sim-play-btn {
+      appearance: none;
+      border: 1px solid var(--blue-border);
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sim-play-btn:hover { background: #DCEAF6; }
+    .sim-slider {
+      flex: 1;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+    .sim-small-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-2);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* ===== Model Config Modal ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 440px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal h3 { margin: 0; font-size: 14px; color: var(--text); }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--well);
+      color: var(--text-2);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .preset-btn.active { background: var(--blue); border-color: var(--blue); color: #FFFFFF; }
+    .field { display: flex; flex-direction: column; gap: 3px; }
+    .field label { font-size: 10.5px; font-weight: 700; color: #475569; }
+    .field input[type="text"], .field input[type="password"] {
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      outline: none;
+    }
+    .field input:focus { border-color: var(--blue); }
+    .check-row { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-2); }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+    .btn-primary {
+      appearance: none;
+      border: 1px solid var(--blue-dark);
+      background: var(--blue);
+      color: #FFFFFF;
+      border-radius: 7px;
+      padding: 6px 14px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Left Column: Codex-Style Streaming AI Planner -->
+    <div class="card">
+      <div class="codex-header">
+        <div class="codex-title-wrap">
+          <div class="codex-logo">&gt;_</div>
+          <span class="codex-title">AI 路径规划助手</span>
+          <span class="tag-pill">混合引擎</span>
+        </div>
+        <div class="hdr-actions">
+          <button id="btn-open-cfg" class="mini-btn">⚙ 模型配置</button>
+          <button id="btn-clear-chat" class="mini-btn">+ 清空</button>
+        </div>
+      </div>
+
+      <div id="thread" class="thread">
+        <div class="msg-assistant">
+          你好！我是 Micro850 三轴写字机 AI 路径规划助手（内置 3,755 个常用汉字离线标准笔顺库 + ASCII 单线字库 + 几何简笔画）。<br/>
+          直接输入你想写的字或图案，我会流式规划并在右侧呈现 2D/3D 试写预览；满意后再点击右侧 <strong>Optix 原生确认按钮</strong> 下发绘制。
+        </div>
+      </div>
+
+      <div class="chips-row">
+        <button class="prompt-chip" data-prompt="在纸面居中偏上写“科大”，字大一点">居中写“科大”</button>
+        <button class="prompt-chip" data-prompt="居中写“HNUST”">写 HNUST</button>
+        <button class="prompt-chip" data-prompt="居中画一颗大一点的五角星">画五角星</button>
+        <button class="prompt-chip" data-prompt="在纸面居中写一个大一点的“福”字">写“福”字</button>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="composer">
+          <textarea id="prompt-input" placeholder="输入想绘制的汉字、英文或简笔画，例如：居中写“科大”..."></textarea>
+          <div class="composer-bar">
+            <div class="composer-left">
+              <div id="model-badge" class="model-pill" title="点击配置大模型">
+                <span id="model-dot" class="dot"></span>
+                <span id="model-label">DeepSeek-Chat ▾</span>
+              </div>
+              <span id="fallback-badge" class="fallback-pill">离线兜底: 开</span>
+            </div>
+            <div class="composer-right">
+              <span class="enter-hint">Enter 发送</span>
+              <button id="btn-send" class="send-btn" title="发送规划">↑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: 2D Precision Grid / 3D Virtual Preview -->
+    <div class="card">
+      <div class="preview-header">
+        <div class="seg-control">
+          <button id="tab-2d" class="seg-btn active">2D 精确路径网格</button>
+          <button id="tab-3d" class="seg-btn">3D 虚拟试写</button>
+        </div>
+        <div id="safe-badge" class="safe-badge idle">
+          <span class="dot" style="background:currentColor;"></span>
+          <span id="safe-badge-text">等待规划</span>
+        </div>
+      </div>
+
+      <div class="canvas-stage">
+        <div id="view-2d">
+          <canvas id="canvas-2d"></canvas>
+          <div class="legend-bar">
+            <span id="legend-strokes">━ 落笔轨迹 (0笔)</span>
+            <span>┄ 抬笔移位</span>
+            <span id="legend-nib">● 笔尖 (0.0, 0.0)</span>
+          </div>
+          <div id="bounds-bar" class="bounds-bar">包围盒：等待自然语言规划 · 安全书写区 X 2~78 mm / Y 2~58 mm</div>
+        </div>
+        <div id="view-3d"></div>
+      </div>
+
+      <div class="sim-bar">
+        <button id="btn-sim-play" class="sim-play-btn">▶ 虚拟试写</button>
+        <input id="sim-slider" class="sim-slider" type="range" min="0" max="1000" value="1000" />
+        <button id="btn-sim-speed" class="sim-small-btn">1.5×</button>
+        <button id="btn-sim-reset" class="sim-small-btn" title="重置预览">↺</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model Config Modal -->
+  <div id="cfg-modal" class="modal-backdrop">
+    <div class="modal">
+      <h3>LLM 大模型与离线兜底配置（仅存本机 · 不入库）</h3>
+      <div class="preset-row" id="preset-row">
+        <button class="preset-btn" data-preset="deepseek">DeepSeek</button>
+        <button class="preset-btn" data-preset="qwen">通义千问</button>
+        <button class="preset-btn" data-preset="openai">OpenAI 兼容</button>
+        <button class="preset-btn" data-preset="ollama">本地 Ollama</button>
+        <button class="preset-btn" data-preset="offline">纯离线兜底</button>
+      </div>
+      <div class="field">
+        <label>Base URL（OpenAI 兼容端点）</label>
+        <input id="cfg-baseurl" type="text" placeholder="API Base URL" />
+      </div>
+      <div class="field">
+        <label>Model 名称</label>
+        <input id="cfg-model" type="text" placeholder="deepseek-chat / qwen-plus / qwen2.5:7b" />
+      </div>
+      <div class="field">
+        <label>API Key（前端仅显示脱敏掩码，留空保持原值）</label>
+        <input id="cfg-apikey" type="password" placeholder="sk-..." />
+      </div>
+      <label class="check-row">
+        <input id="cfg-fallback" type="checkbox" checked />
+        断网或 API 异常时自动切换本地离线标准笔顺规划（答辩防翻车）
+      </label>
+      <div class="modal-footer">
+        <button id="btn-cfg-cancel" class="mini-btn">取消</button>
+        <button id="btn-cfg-save" class="btn-primary">保存并立即生效</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./ai-writer.js"></script>
+</body>
+</html>
