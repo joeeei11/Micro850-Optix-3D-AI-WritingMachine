@@ -1,3 +1,34 @@
 Name: Users
 Id: g=8cdfe95c558e909385d4fe7ddc9a2655
 Type: UsersCategoryFolder
+Children:
+- Name: Operator
+  Id: g=79d794e8950c45ea9ee98c2066aae961
+  Type: UserType
+  Children:
+  - Name: LocaleId
+    Id: g=89fac2dff626a28f8d5e9710be8c9ab6
+    Type: BaseVariableType
+    DataType: LocaleId
+    ReferenceType: HasProperty
+    Value: "zh-CN"
+- Name: Engineer
+  Id: g=51a157835a1d4454b3d06b8c236b3fc6
+  Type: UserType
+  Children:
+  - Name: LocaleId
+    Id: g=742ac53b6da2fc839988927053e399a1
+    Type: BaseVariableType
+    DataType: LocaleId
+    ReferenceType: HasProperty
+    Value: "zh-CN"
+- Name: Admin
+  Id: g=a3afcfe2c53e49ab8b6ae60515453066
+  Type: UserType
+  Children:
+  - Name: LocaleId
+    Id: g=d82f43716fa7f1b40e01a136fba94931
+    Type: BaseVariableType
+    DataType: LocaleId
+    ReferenceType: HasProperty
+    Value: "zh-CN"

@@ -59,11 +59,11 @@
 │           ├── NetSolution/                  # GenerateHMI.cs / DigitalTwinServer.cs / AiWriterEngine.cs / RagKnowledgeEngine.cs
 │           └── web/                          # 离线 Three.js 3D 孪生、Codex 风格 AI 书写与多模态 RAG 前端及离线索引
 ├── tools/
-│   ├── verify.ps1                            # 自动化守卫：PLC/CSV/Optix 63 标签契约、GLB/SVG 一致性与 C# 0 警告编译
+│   ├── verify.ps1                            # 自动化守卫：PLC/CSV/Optix 87 标签契约、GLB/SVG 一致性与 C# 0 警告编译
 │   ├── build_writing_machine_glb.py          # 符合运动件层级契约的默认 .glb 模型生成器
 │   ├── build_stroke_library.py               # MakeMeAHanzi GB2312 一级 3,755 汉字标准笔顺库构建脚本
 │   └── build_rag_index.py                    # 离线多模态 RAG 索引与工程图谱打包脚本
-├── docs/                                     # 架构决策记录 (ADR-0001~0008)、操作指南与 Optix 1.4 踩坑参考
+├── docs/                                     # 架构决策记录 (ADR-0001~0012)、操作指南与 Optix 1.4 踩坑参考
 └── GLOSSARY.md                               # 领域统一术语表
 ```
 

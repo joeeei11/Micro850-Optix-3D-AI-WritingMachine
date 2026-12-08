@@ -1,2 +1,46 @@
 Name: 'OPC-UA'
 Type: OPCUACategoryFolder
+Children:
+- Name: Micro850OpcUaServer
+  Type: OPCUAServer
+  Children:
+  - Name: EndpointURL
+    Type: PropertyType
+    DataType: ResourceUri
+    Value: "opc.tcp://127.0.0.1:4840"
+  - Name: NodesToPublish
+    Type: BaseObjectType
+    Children:
+    - Name: PublishModelEntry
+      Type: NodesToPublishConfigurationEntry
+      Children:
+      - Name: Nodes
+        Type: BaseObjectType
+        Children:
+        - Name: ModelRoot
+          Type: NodePointer
+          DataType: NodeId
+          Value: "/Objects/WriteMatches/Model"
+          Children:
+          - Name: Kind
+            Type: PropertyType
+            DataType: NodeId
+      - Name: Users
+        Type: BaseObjectType
+      - Name: PublishDynamicConfiguration
+        Type: BaseDataVariableType
+        DataType: Boolean
+  - Name: MinimumMessageSecurityMode
+    Type: PropertyType
+    DataType: MessageSecurityModeEnum
+  - Name: MinimumSecurityPolicy
+    Type: PropertyType
+    DataType: SecurityPolicyEnum
+  - Name: ProductName
+    Type: BaseDataVariableType
+    DataType: String
+    Value: "Micro850 Writing Machine Optix V5"
+  - Name: ManufacturerName
+    Type: BaseDataVariableType
+    DataType: String
+    Value: "HNUST Automation Lab"

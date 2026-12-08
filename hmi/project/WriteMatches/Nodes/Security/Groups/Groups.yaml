@@ -1,3 +1,13 @@
 Name: Groups
 Id: g=33ac98afcbbcd645bc8146197074cc43
 Type: GroupsCategoryFolder
+Children:
+- Name: Operators
+  Id: g=65d97165575248ff9c6e488966ec864d
+  Type: GroupType
+- Name: Engineers
+  Id: g=c1c3bffcdd824c428487356e6b1f073b
+  Type: GroupType
+- Name: Admins
+  Id: g=d9dbe630624c4d94a9e62d5e9557d776
+  Type: GroupType

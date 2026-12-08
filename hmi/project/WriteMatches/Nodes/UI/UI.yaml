@@ -225,7 +225,7 @@ Children:
   - Name: Caption
     Type: BaseDataVariableType
     DataType: String
-    Value: "三轴自动写字机 · Micro850 HMI"
+    Value: "三轴自动写字机 · Micro850 HMI V5.0"
     Children:
     - Name: DynamicLink
       Type: DynamicLink
@@ -353,7 +353,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 18.0
+        Value: 16.0
       - Name: TopMargin
         Type: BaseVariableType
         DataType: Size
@@ -445,7 +445,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 58.0
+        Value: 54.0
       - Name: TopMargin
         Type: BaseVariableType
         DataType: Size
@@ -455,7 +455,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 330.0
+        Value: 294.0
       - Name: Height
         Type: BaseVariableType
         DataType: Size
@@ -501,7 +501,7 @@ Children:
               - Name: Value
                 Type: BaseDataVariableType
                 DataType: LocalizedText
-                Value: {"LocaleId":"zh-CN","Text":"Z 轴四键示教标定与手动微调"}
+                Value: {"LocaleId":"zh-CN","Text":"Z 轴示教标定与三点平面调平"}
             - Name: Pair2
               Type: ValueMapPair
               Children:
@@ -546,11 +546,22 @@ Children:
                 Type: BaseDataVariableType
                 DataType: LocalizedText
                 Value: {"LocaleId":"zh-CN","Text":"RAG 工业知识库 · 先检索后回答"}
+            - Name: Pair6
+              Type: ValueMapPair
+              Children:
+              - Name: Key
+                Type: BaseDataVariableType
+                DataType: Int32
+                Value: 6
+              - Name: Value
+                Type: BaseDataVariableType
+                DataType: LocalizedText
+                Value: {"LocaleId":"zh-CN","Text":"运维中心 · 报警 / 配方 / 历史 / 权限"}
       - Name: FontSize
         Type: BaseDataVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 16.0
+        Value: 15.0
       - Name: FontWeight
         Type: BaseDataVariableType
         DataType: FontWeightEnum
@@ -570,14 +581,14 @@ Children:
         DataType: TextVerticalAlignment
         ModellingRule: Optional
         Value: 1
-    - Name: PillPlcReady
+    - Name: PillGlobalAlarm
       Type: Rectangle
       Children:
       - Name: LeftMargin
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 408.0
+        Value: 356.0
       - Name: TopMargin
         Type: BaseVariableType
         DataType: Size
@@ -587,7 +598,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 168.0
+        Value: 136.0
       - Name: Height
         Type: BaseVariableType
         DataType: Size
@@ -596,61 +607,13 @@ Children:
       - Name: FillColor
         Type: BaseDataVariableType
         DataType: Color
+        ModellingRule: Optional
         Value: "#e7f4ee"
-        Children:
-        - Name: ConditionalConverter
-          Type: ConditionalConverter
-          Children:
-          - Name: Condition
-            Type: BaseDataVariableType
-            DataType: Boolean
-            ReferenceType: HasSource
-            Children:
-            - Name: DynamicLink
-              Type: DynamicLink
-              DataType: NodePath
-              Value: "/Objects/WriteMatches/Model/PLC_Interface/DO_18"
-          - Name: TrueValue
-            Type: BaseDataVariableType
-            DataType: Color
-            ReferenceType: HasParameter
-            ModellingRule: Optional
-            Value: "#e7f4ee"
-          - Name: FalseValue
-            Type: BaseDataVariableType
-            DataType: Color
-            ReferenceType: HasParameter
-            ModellingRule: Optional
-            Value: "#f6f8fb"
       - Name: BorderColor
         Type: BaseDataVariableType
         DataType: Color
+        ModellingRule: Optional
         Value: "#a8d5c2"
-        Children:
-        - Name: ConditionalConverter
-          Type: ConditionalConverter
-          Children:
-          - Name: Condition
-            Type: BaseDataVariableType
-            DataType: Boolean
-            ReferenceType: HasSource
-            Children:
-            - Name: DynamicLink
-              Type: DynamicLink
-              DataType: NodePath
-              Value: "/Objects/WriteMatches/Model/PLC_Interface/DO_18"
-          - Name: TrueValue
-            Type: BaseDataVariableType
-            DataType: Color
-            ReferenceType: HasParameter
-            ModellingRule: Optional
-            Value: "#a8d5c2"
-          - Name: FalseValue
-            Type: BaseDataVariableType
-            DataType: Color
-            ReferenceType: HasParameter
-            ModellingRule: Optional
-            Value: "#dce3ec"
       - Name: BorderThickness
         Type: BaseDataVariableType
         DataType: Size
@@ -661,50 +624,38 @@ Children:
         DataType: Size
         ModellingRule: Optional
         Value: 14.0
-      - Name: LedPlcReady
-        Type: Led
+      - Name: Blink
+        Type: BaseDataVariableType
+        DataType: Boolean
         Children:
-        - Name: Active
-          Type: BaseDataVariableType
-          DataType: Boolean
+        - Name: ExpressionEvaluator
+          Type: ExpressionEvaluator
           Children:
-          - Name: DynamicLink
-            Type: DynamicLink
-            DataType: NodePath
-            Value: "/Objects/WriteMatches/Model/PLC_Interface/DO_18"
-        - Name: LeftMargin
-          Type: BaseVariableType
-          DataType: Size
-          ModellingRule: Optional
-          Value: 10.0
-        - Name: TopMargin
-          Type: BaseVariableType
-          DataType: Size
-          ModellingRule: Optional
-          Value: 9.0
-        - Name: Width
-          Type: BaseVariableType
-          DataType: Size
-          ModellingRule: Optional
-          Value: 10.0
-        - Name: Height
-          Type: BaseVariableType
-          DataType: Size
-          ModellingRule: Optional
-          Value: 10.0
-        - Name: Color
-          Type: BaseDataVariableType
-          DataType: Color
-          ModellingRule: Optional
-          Value: "#2f7d63"
-      - Name: LblPlcReady
+          - Name: Expression
+            Type: BaseDataVariableType
+            DataType: String
+            ReferenceType: HasParameter
+            ModellingRule: Optional
+            Value: "{0} > 0"
+          - Name: ns=2;Source0
+            Type: BaseDataVariableType
+            DataType: BaseDataType
+            ReferenceType: HasSource
+            ModellingRule: None
+            Children:
+            - Name: DynamicLink
+              Type: DynamicLink
+              DataType: NodePath
+              ModellingRule: None
+              Value: "/Objects/WriteMatches/Model/UI_State/Ops_ActiveAlarmCount"
+      - Name: LblGlobalAlarm
         Type: Label
         Children:
         - Name: LeftMargin
           Type: BaseVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 24.0
+          Value: 6.0
         - Name: TopMargin
           Type: BaseVariableType
           DataType: Size
@@ -713,7 +664,7 @@ Children:
           Type: BaseVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 138.0
+          Value: 124.0
         - Name: Height
           Type: BaseVariableType
           DataType: Size
@@ -722,37 +673,17 @@ Children:
         - Name: Text
           Type: BaseDataVariableType
           DataType: LocalizedText
-          Value: {"LocaleId":"zh-CN","Text":"PLC 运行中 · DO-18 就绪"}
+          Value: {"LocaleId":"zh-CN","Text":"● 0 条活动报警"}
           Children:
-          - Name: ConditionalConverter
-            Type: ConditionalConverter
-            Children:
-            - Name: Condition
-              Type: BaseDataVariableType
-              DataType: Boolean
-              ReferenceType: HasSource
-              Children:
-              - Name: DynamicLink
-                Type: DynamicLink
-                DataType: NodePath
-                Value: "/Objects/WriteMatches/Model/PLC_Interface/DO_18"
-            - Name: TrueValue
-              Type: BaseDataVariableType
-              DataType: LocalizedText
-              ReferenceType: HasParameter
-              ModellingRule: Optional
-              Value: {"LocaleId":"zh-CN","Text":"PLC 运行中 · DO-18 就绪"}
-            - Name: FalseValue
-              Type: BaseDataVariableType
-              DataType: LocalizedText
-              ReferenceType: HasParameter
-              ModellingRule: Optional
-              Value: {"LocaleId":"zh-CN","Text":"PLC 未就绪 · DO-18 OFF"}
+          - Name: DynamicLink
+            Type: DynamicLink
+            DataType: NodePath
+            Value: "/Objects/WriteMatches/Model/UI_State/Ops_AlarmBadgeText"
         - Name: FontSize
           Type: BaseDataVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 11.0
+          Value: 10.5
         - Name: FontWeight
           Type: BaseDataVariableType
           DataType: FontWeightEnum
@@ -761,49 +692,133 @@ Children:
         - Name: TextColor
           Type: BaseDataVariableType
           DataType: Color
+          ModellingRule: Optional
           Value: "#2f7d63"
-          Children:
-          - Name: ConditionalConverter
-            Type: ConditionalConverter
-            Children:
-            - Name: Condition
-              Type: BaseDataVariableType
-              DataType: Boolean
-              ReferenceType: HasSource
-              Children:
-              - Name: DynamicLink
-                Type: DynamicLink
-                DataType: NodePath
-                Value: "/Objects/WriteMatches/Model/PLC_Interface/DO_18"
-            - Name: TrueValue
-              Type: BaseDataVariableType
-              DataType: Color
-              ReferenceType: HasParameter
-              ModellingRule: Optional
-              Value: "#2f7d63"
-            - Name: FalseValue
-              Type: BaseDataVariableType
-              DataType: Color
-              ReferenceType: HasParameter
-              ModellingRule: Optional
-              Value: "#64748b"
         - Name: TextHorizontalAlignment
           Type: BaseVariableType
           DataType: TextHorizontalAlignment
           ModellingRule: Optional
+          Value: 1
         - Name: TextVerticalAlignment
           Type: BaseVariableType
           DataType: TextVerticalAlignment
           ModellingRule: Optional
           Value: 1
-    - Name: PillZCal
+      - Name: BtnGlobalAlarm
+        Type: Button
+        Children:
+        - Name: LeftMargin
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+        - Name: TopMargin
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+        - Name: Width
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 136.0
+        - Name: Height
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 28.0
+        - Name: Text
+          Type: BaseDataVariableType
+          DataType: LocalizedText
+          ModellingRule: Optional
+          Value: {"LocaleId":"zh-CN","Text":""}
+        - Name: Style
+          Type: BaseDataVariableType
+          DataType: String
+          ModellingRule: Optional
+          Value: "Transparent"
+        - Name: BackgroundColor
+          Type: BaseDataVariableType
+          DataType: Color
+          ModellingRule: Optional
+        - Name: MouseClickHandler
+          Type: EventHandler
+          Children:
+          - Name: ListenEventType
+            Type: PropertyType
+            DataType: NodeId
+            Value: "/Types/EventTypes/BaseEventType/MouseEvent/MouseClickEvent"
+          - Name: MethodsToCall
+            Type: BaseObjectType
+            Children:
+            - Name: MethodContainer1
+              Type: BaseObjectType
+              Children:
+              - Name: ObjectPointer
+                Type: NodePointer
+                DataType: NodeId
+                Value: "/Objects/Commands/VariableCommands"
+                Children:
+                - Name: Kind
+                  Type: PropertyType
+                  DataType: NodeId
+                  Value: "/Types/ObjectTypes/BaseObjectType"
+              - Name: Method
+                Type: BaseDataVariableType
+                DataType: String
+                Value: "Set"
+              - Name: InputArguments
+                Type: BaseObjectType
+                Children:
+                - Name: VariableToModify
+                  Type: BaseDataVariableType
+                  DataType: VariablePointer
+                  Value: "/Objects/WriteMatches/Model/UI_State/CurrentScreen@Pointer"
+                - Name: Value
+                  Type: BaseDataVariableType
+                  DataType: NodeId
+                  Value: "/Objects/WriteMatches/UI/Screens/Screen07_OpsCenter"
+                - Name: ArrayIndex
+                  Type: BaseDataVariableType
+                  DataType: UInt32
+                  ValueRank: ScalarOrOneDimension
+            - Name: MethodContainer2
+              Type: BaseObjectType
+              Children:
+              - Name: ObjectPointer
+                Type: NodePointer
+                DataType: NodeId
+                Value: "/Objects/Commands/VariableCommands"
+                Children:
+                - Name: Kind
+                  Type: PropertyType
+                  DataType: NodeId
+                  Value: "/Types/ObjectTypes/BaseObjectType"
+              - Name: Method
+                Type: BaseDataVariableType
+                DataType: String
+                Value: "Set"
+              - Name: InputArguments
+                Type: BaseObjectType
+                Children:
+                - Name: VariableToModify
+                  Type: BaseDataVariableType
+                  DataType: VariablePointer
+                  Value: "/Objects/WriteMatches/Model/UI_State/ActiveTab"
+                - Name: Value
+                  Type: BaseDataVariableType
+                  DataType: Int32
+                  Value: 6
+                - Name: ArrayIndex
+                  Type: BaseDataVariableType
+                  DataType: UInt32
+                  ValueRank: ScalarOrOneDimension
+    - Name: PillUserRole
       Type: Rectangle
       Children:
       - Name: LeftMargin
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 586.0
+        Value: 500.0
       - Name: TopMargin
         Type: BaseVariableType
         DataType: Size
@@ -813,7 +828,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 152.0
+        Value: 142.0
       - Name: Height
         Type: BaseVariableType
         DataType: Size
@@ -822,61 +837,13 @@ Children:
       - Name: FillColor
         Type: BaseDataVariableType
         DataType: Color
+        ModellingRule: Optional
         Value: "#eaf1f8"
-        Children:
-        - Name: ConditionalConverter
-          Type: ConditionalConverter
-          Children:
-          - Name: Condition
-            Type: BaseDataVariableType
-            DataType: Boolean
-            ReferenceType: HasSource
-            Children:
-            - Name: DynamicLink
-              Type: DynamicLink
-              DataType: NodePath
-              Value: "/Objects/WriteMatches/Model/PLC_Interface/HMI_ZCalReady"
-          - Name: TrueValue
-            Type: BaseDataVariableType
-            DataType: Color
-            ReferenceType: HasParameter
-            ModellingRule: Optional
-            Value: "#eaf1f8"
-          - Name: FalseValue
-            Type: BaseDataVariableType
-            DataType: Color
-            ReferenceType: HasParameter
-            ModellingRule: Optional
-            Value: "#f6f8fb"
       - Name: BorderColor
         Type: BaseDataVariableType
         DataType: Color
+        ModellingRule: Optional
         Value: "#b8d0e6"
-        Children:
-        - Name: ConditionalConverter
-          Type: ConditionalConverter
-          Children:
-          - Name: Condition
-            Type: BaseDataVariableType
-            DataType: Boolean
-            ReferenceType: HasSource
-            Children:
-            - Name: DynamicLink
-              Type: DynamicLink
-              DataType: NodePath
-              Value: "/Objects/WriteMatches/Model/PLC_Interface/HMI_ZCalReady"
-          - Name: TrueValue
-            Type: BaseDataVariableType
-            DataType: Color
-            ReferenceType: HasParameter
-            ModellingRule: Optional
-            Value: "#b8d0e6"
-          - Name: FalseValue
-            Type: BaseDataVariableType
-            DataType: Color
-            ReferenceType: HasParameter
-            ModellingRule: Optional
-            Value: "#dce3ec"
       - Name: BorderThickness
         Type: BaseDataVariableType
         DataType: Size
@@ -887,50 +854,14 @@ Children:
         DataType: Size
         ModellingRule: Optional
         Value: 14.0
-      - Name: LedZCal
-        Type: Led
-        Children:
-        - Name: Active
-          Type: BaseDataVariableType
-          DataType: Boolean
-          Children:
-          - Name: DynamicLink
-            Type: DynamicLink
-            DataType: NodePath
-            Value: "/Objects/WriteMatches/Model/PLC_Interface/HMI_ZCalReady"
-        - Name: LeftMargin
-          Type: BaseVariableType
-          DataType: Size
-          ModellingRule: Optional
-          Value: 10.0
-        - Name: TopMargin
-          Type: BaseVariableType
-          DataType: Size
-          ModellingRule: Optional
-          Value: 9.0
-        - Name: Width
-          Type: BaseVariableType
-          DataType: Size
-          ModellingRule: Optional
-          Value: 10.0
-        - Name: Height
-          Type: BaseVariableType
-          DataType: Size
-          ModellingRule: Optional
-          Value: 10.0
-        - Name: Color
-          Type: BaseDataVariableType
-          DataType: Color
-          ModellingRule: Optional
-          Value: "#3b6e9c"
-      - Name: LblZCal
+      - Name: LblUserRole
         Type: Label
         Children:
         - Name: LeftMargin
           Type: BaseVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 24.0
+          Value: 6.0
         - Name: TopMargin
           Type: BaseVariableType
           DataType: Size
@@ -939,7 +870,7 @@ Children:
           Type: BaseVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 122.0
+          Value: 130.0
         - Name: Height
           Type: BaseVariableType
           DataType: Size
@@ -948,37 +879,33 @@ Children:
         - Name: Text
           Type: BaseDataVariableType
           DataType: LocalizedText
-          Value: {"LocaleId":"zh-CN","Text":"Z 轴已标定 (Z_Mid)"}
+          Value: {"LocaleId":"zh-CN","Text":"Operator"}
           Children:
-          - Name: ConditionalConverter
-            Type: ConditionalConverter
+          - Name: StringFormatter
+            Type: StringFormatter
             Children:
-            - Name: Condition
+            - Name: Format
               Type: BaseDataVariableType
-              DataType: Boolean
+              DataType: LocalizedText
+              ReferenceType: HasParameter
+              ModellingRule: Optional
+              Value: {"LocaleId":"zh-CN","Text":"角色: {0}"}
+            - Name: Source0
+              Type: BaseDataVariableType
+              DataType: BaseDataType
               ReferenceType: HasSource
+              ModellingRule: None
               Children:
               - Name: DynamicLink
                 Type: DynamicLink
                 DataType: NodePath
-                Value: "/Objects/WriteMatches/Model/PLC_Interface/HMI_ZCalReady"
-            - Name: TrueValue
-              Type: BaseDataVariableType
-              DataType: LocalizedText
-              ReferenceType: HasParameter
-              ModellingRule: Optional
-              Value: {"LocaleId":"zh-CN","Text":"Z 轴已标定 (Z_Mid)"}
-            - Name: FalseValue
-              Type: BaseDataVariableType
-              DataType: LocalizedText
-              ReferenceType: HasParameter
-              ModellingRule: Optional
-              Value: {"LocaleId":"zh-CN","Text":"Z 轴待标定 (未归中)"}
+                ModellingRule: None
+                Value: "/Objects/WriteMatches/Model/UI_State/Ops_CurrentRole"
         - Name: FontSize
           Type: BaseDataVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 11.0
+          Value: 10.5
         - Name: FontWeight
           Type: BaseDataVariableType
           DataType: FontWeightEnum
@@ -987,7 +914,326 @@ Children:
         - Name: TextColor
           Type: BaseDataVariableType
           DataType: Color
-          Value: "#3b6e9c"
+          ModellingRule: Optional
+          Value: "#244a6e"
+        - Name: TextHorizontalAlignment
+          Type: BaseVariableType
+          DataType: TextHorizontalAlignment
+          ModellingRule: Optional
+          Value: 1
+        - Name: TextVerticalAlignment
+          Type: BaseVariableType
+          DataType: TextVerticalAlignment
+          ModellingRule: Optional
+          Value: 1
+      - Name: BtnUserRole
+        Type: Button
+        Children:
+        - Name: LeftMargin
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+        - Name: TopMargin
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+        - Name: Width
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 142.0
+        - Name: Height
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 28.0
+        - Name: Text
+          Type: BaseDataVariableType
+          DataType: LocalizedText
+          ModellingRule: Optional
+          Value: {"LocaleId":"zh-CN","Text":""}
+        - Name: Style
+          Type: BaseDataVariableType
+          DataType: String
+          ModellingRule: Optional
+          Value: "Transparent"
+        - Name: BackgroundColor
+          Type: BaseDataVariableType
+          DataType: Color
+          ModellingRule: Optional
+        - Name: MouseClickHandler
+          Type: EventHandler
+          Children:
+          - Name: ListenEventType
+            Type: PropertyType
+            DataType: NodeId
+            Value: "/Types/EventTypes/BaseEventType/MouseEvent/MouseClickEvent"
+          - Name: MethodsToCall
+            Type: BaseObjectType
+            Children:
+            - Name: MethodContainer1
+              Type: BaseObjectType
+              Children:
+              - Name: ObjectPointer
+                Type: NodePointer
+                DataType: NodeId
+                Value: "/Objects/WriteMatches/NetLogic/DigitalTwinServer"
+                Children:
+                - Name: Kind
+                  Type: PropertyType
+                  DataType: NodeId
+                  Value: "/Types/ObjectTypes/BaseObjectType"
+              - Name: Method
+                Type: BaseDataVariableType
+                DataType: String
+                Value: "CycleUserRole"
+    - Name: PillLocale
+      Type: Rectangle
+      Children:
+      - Name: LeftMargin
+        Type: BaseVariableType
+        DataType: Size
+        ModellingRule: Optional
+        Value: 650.0
+      - Name: TopMargin
+        Type: BaseVariableType
+        DataType: Size
+        ModellingRule: Optional
+        Value: 14.0
+      - Name: Width
+        Type: BaseVariableType
+        DataType: Size
+        ModellingRule: Optional
+        Value: 68.0
+      - Name: Height
+        Type: BaseVariableType
+        DataType: Size
+        ModellingRule: Optional
+        Value: 28.0
+      - Name: FillColor
+        Type: BaseDataVariableType
+        DataType: Color
+        ModellingRule: Optional
+        Value: "#f6f8fb"
+      - Name: BorderColor
+        Type: BaseDataVariableType
+        DataType: Color
+        ModellingRule: Optional
+        Value: "#dce3ec"
+      - Name: BorderThickness
+        Type: BaseDataVariableType
+        DataType: Size
+        ModellingRule: Optional
+        Value: 1.0
+      - Name: CornerRadius
+        Type: BaseDataVariableType
+        DataType: Size
+        ModellingRule: Optional
+        Value: 14.0
+      - Name: LblLocale
+        Type: Label
+        Children:
+        - Name: LeftMargin
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+        - Name: TopMargin
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+        - Name: Width
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 68.0
+        - Name: Height
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 28.0
+        - Name: Text
+          Type: BaseDataVariableType
+          DataType: LocalizedText
+          ModellingRule: Optional
+          Value: {"LocaleId":"zh-CN","Text":"中 / EN"}
+        - Name: FontSize
+          Type: BaseDataVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 10.5
+        - Name: FontWeight
+          Type: BaseDataVariableType
+          DataType: FontWeightEnum
+          ModellingRule: Optional
+          Value: 700
+        - Name: TextColor
+          Type: BaseDataVariableType
+          DataType: Color
+          ModellingRule: Optional
+          Value: "#475569"
+        - Name: TextHorizontalAlignment
+          Type: BaseVariableType
+          DataType: TextHorizontalAlignment
+          ModellingRule: Optional
+          Value: 1
+        - Name: TextVerticalAlignment
+          Type: BaseVariableType
+          DataType: TextVerticalAlignment
+          ModellingRule: Optional
+          Value: 1
+      - Name: BtnLocale
+        Type: Button
+        Children:
+        - Name: LeftMargin
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+        - Name: TopMargin
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+        - Name: Width
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 68.0
+        - Name: Height
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 28.0
+        - Name: Text
+          Type: BaseDataVariableType
+          DataType: LocalizedText
+          ModellingRule: Optional
+          Value: {"LocaleId":"zh-CN","Text":""}
+        - Name: Style
+          Type: BaseDataVariableType
+          DataType: String
+          ModellingRule: Optional
+          Value: "Transparent"
+        - Name: BackgroundColor
+          Type: BaseDataVariableType
+          DataType: Color
+          ModellingRule: Optional
+        - Name: MouseClickHandler
+          Type: EventHandler
+          Children:
+          - Name: ListenEventType
+            Type: PropertyType
+            DataType: NodeId
+            Value: "/Types/EventTypes/BaseEventType/MouseEvent/MouseClickEvent"
+          - Name: MethodsToCall
+            Type: BaseObjectType
+            Children:
+            - Name: MethodContainer1
+              Type: BaseObjectType
+              Children:
+              - Name: ObjectPointer
+                Type: NodePointer
+                DataType: NodeId
+                Value: "/Objects/WriteMatches/NetLogic/DigitalTwinServer"
+                Children:
+                - Name: Kind
+                  Type: PropertyType
+                  DataType: NodeId
+                  Value: "/Types/ObjectTypes/BaseObjectType"
+              - Name: Method
+                Type: BaseDataVariableType
+                DataType: String
+                Value: "ToggleLocale"
+    - Name: PillQuickHold
+      Type: Rectangle
+      Children:
+      - Name: LeftMargin
+        Type: BaseVariableType
+        DataType: Size
+        ModellingRule: Optional
+        Value: 726.0
+      - Name: TopMargin
+        Type: BaseVariableType
+        DataType: Size
+        ModellingRule: Optional
+        Value: 14.0
+      - Name: Width
+        Type: BaseVariableType
+        DataType: Size
+        ModellingRule: Optional
+        Value: 96.0
+      - Name: Height
+        Type: BaseVariableType
+        DataType: Size
+        ModellingRule: Optional
+        Value: 28.0
+      - Name: FillColor
+        Type: BaseDataVariableType
+        DataType: Color
+        Value: "#faf3e6"
+        Children:
+        - Name: ConditionalConverter
+          Type: ConditionalConverter
+          Children:
+          - Name: Condition
+            Type: BaseDataVariableType
+            DataType: Boolean
+            ReferenceType: HasSource
+            Children:
+            - Name: DynamicLink
+              Type: DynamicLink
+              DataType: NodePath
+              Value: "/Objects/WriteMatches/Model/PLC_Interface/HMI_Hold"
+          - Name: TrueValue
+            Type: BaseDataVariableType
+            DataType: Color
+            ReferenceType: HasParameter
+            ModellingRule: Optional
+            Value: "#a67328"
+          - Name: FalseValue
+            Type: BaseDataVariableType
+            DataType: Color
+            ReferenceType: HasParameter
+            ModellingRule: Optional
+            Value: "#f6f8fb"
+      - Name: BorderColor
+        Type: BaseDataVariableType
+        DataType: Color
+        ModellingRule: Optional
+        Value: "#e6cfa3"
+      - Name: BorderThickness
+        Type: BaseDataVariableType
+        DataType: Size
+        ModellingRule: Optional
+        Value: 1.0
+      - Name: CornerRadius
+        Type: BaseDataVariableType
+        DataType: Size
+        ModellingRule: Optional
+        Value: 14.0
+      - Name: LblQuickHold
+        Type: Label
+        Children:
+        - Name: LeftMargin
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+        - Name: TopMargin
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+        - Name: Width
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 96.0
+        - Name: Height
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 28.0
+        - Name: Text
+          Type: BaseDataVariableType
+          DataType: LocalizedText
+          Value: {"LocaleId":"zh-CN","Text":"⏸ 暂停"}
           Children:
           - Name: ConditionalConverter
             Type: ConditionalConverter
@@ -1000,28 +1246,129 @@ Children:
               - Name: DynamicLink
                 Type: DynamicLink
                 DataType: NodePath
-                Value: "/Objects/WriteMatches/Model/PLC_Interface/HMI_ZCalReady"
+                Value: "/Objects/WriteMatches/Model/PLC_Interface/HMI_Hold"
+            - Name: TrueValue
+              Type: BaseDataVariableType
+              DataType: LocalizedText
+              ReferenceType: HasParameter
+              ModellingRule: Optional
+              Value: {"LocaleId":"zh-CN","Text":"▶ 续写 HOLD"}
+            - Name: FalseValue
+              Type: BaseDataVariableType
+              DataType: LocalizedText
+              ReferenceType: HasParameter
+              ModellingRule: Optional
+              Value: {"LocaleId":"zh-CN","Text":"⏸ 暂停 HOLD"}
+        - Name: FontSize
+          Type: BaseDataVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 10.5
+        - Name: FontWeight
+          Type: BaseDataVariableType
+          DataType: FontWeightEnum
+          ModellingRule: Optional
+          Value: 700
+        - Name: TextColor
+          Type: BaseDataVariableType
+          DataType: Color
+          Value: "#475569"
+          Children:
+          - Name: ConditionalConverter
+            Type: ConditionalConverter
+            Children:
+            - Name: Condition
+              Type: BaseDataVariableType
+              DataType: Boolean
+              ReferenceType: HasSource
+              Children:
+              - Name: DynamicLink
+                Type: DynamicLink
+                DataType: NodePath
+                Value: "/Objects/WriteMatches/Model/PLC_Interface/HMI_Hold"
             - Name: TrueValue
               Type: BaseDataVariableType
               DataType: Color
               ReferenceType: HasParameter
               ModellingRule: Optional
-              Value: "#3b6e9c"
+              Value: "#ffffff"
             - Name: FalseValue
               Type: BaseDataVariableType
               DataType: Color
               ReferenceType: HasParameter
               ModellingRule: Optional
-              Value: "#64748b"
+              Value: "#475569"
         - Name: TextHorizontalAlignment
           Type: BaseVariableType
           DataType: TextHorizontalAlignment
           ModellingRule: Optional
+          Value: 1
         - Name: TextVerticalAlignment
           Type: BaseVariableType
           DataType: TextVerticalAlignment
           ModellingRule: Optional
           Value: 1
+      - Name: BtnQuickHold
+        Type: Button
+        Children:
+        - Name: LeftMargin
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+        - Name: TopMargin
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+        - Name: Width
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 96.0
+        - Name: Height
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 28.0
+        - Name: Text
+          Type: BaseDataVariableType
+          DataType: LocalizedText
+          ModellingRule: Optional
+          Value: {"LocaleId":"zh-CN","Text":""}
+        - Name: Style
+          Type: BaseDataVariableType
+          DataType: String
+          ModellingRule: Optional
+          Value: "Transparent"
+        - Name: BackgroundColor
+          Type: BaseDataVariableType
+          DataType: Color
+          ModellingRule: Optional
+        - Name: MouseClickHandler
+          Type: EventHandler
+          Children:
+          - Name: ListenEventType
+            Type: PropertyType
+            DataType: NodeId
+            Value: "/Types/EventTypes/BaseEventType/MouseEvent/MouseClickEvent"
+          - Name: MethodsToCall
+            Type: BaseObjectType
+            Children:
+            - Name: MethodContainer1
+              Type: BaseObjectType
+              Children:
+              - Name: ObjectPointer
+                Type: NodePointer
+                DataType: NodeId
+                Value: "/Objects/WriteMatches/NetLogic/DigitalTwinServer"
+                Children:
+                - Name: Kind
+                  Type: PropertyType
+                  DataType: NodeId
+                  Value: "/Types/ObjectTypes/BaseObjectType"
+              - Name: Method
+                Type: BaseDataVariableType
+                DataType: String
+                Value: "ToggleHold"
     - Name: EStopCard
       Type: Rectangle
       Children:
@@ -1029,7 +1376,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 848.0
+        Value: 832.0
       - Name: TopMargin
         Type: BaseVariableType
         DataType: Size
@@ -1039,7 +1386,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 158.0
+        Value: 174.0
       - Name: Height
         Type: BaseVariableType
         DataType: Size
@@ -1115,7 +1462,7 @@ Children:
           Type: BaseVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 158.0
+          Value: 174.0
         - Name: Height
           Type: BaseVariableType
           DataType: Size
@@ -1125,12 +1472,12 @@ Children:
           Type: BaseDataVariableType
           DataType: LocalizedText
           ModellingRule: Optional
-          Value: {"LocaleId":"zh-CN","Text":"急停 E-STOP (DI-21)"}
+          Value: {"LocaleId":"zh-CN","Text":"软中止 STOP (DI-21)"}
         - Name: FontSize
           Type: BaseDataVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 12.5
+          Value: 12.0
         - Name: FontWeight
           Type: BaseDataVariableType
           DataType: FontWeightEnum
@@ -1166,7 +1513,7 @@ Children:
           Type: BaseVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 158.0
+          Value: 174.0
         - Name: Height
           Type: BaseVariableType
           DataType: Size
@@ -1398,7 +1745,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 16.0
+        Value: 14.0
       - Name: TopMargin
         Type: BaseVariableType
         DataType: Size
@@ -1408,7 +1755,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 104.0
+        Value: 102.0
       - Name: Height
         Type: BaseVariableType
         DataType: Size
@@ -1529,7 +1876,7 @@ Children:
           Type: BaseVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 104.0
+          Value: 102.0
         - Name: Height
           Type: BaseVariableType
           DataType: Size
@@ -1620,7 +1967,7 @@ Children:
           Type: BaseVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 104.0
+          Value: 102.0
         - Name: Height
           Type: BaseVariableType
           DataType: Size
@@ -1718,7 +2065,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 126.0
+        Value: 121.0
       - Name: TopMargin
         Type: BaseVariableType
         DataType: Size
@@ -1728,7 +2075,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 112.0
+        Value: 104.0
       - Name: Height
         Type: BaseVariableType
         DataType: Size
@@ -1849,7 +2196,7 @@ Children:
           Type: BaseVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 112.0
+          Value: 104.0
         - Name: Height
           Type: BaseVariableType
           DataType: Size
@@ -1859,7 +2206,7 @@ Children:
           Type: BaseDataVariableType
           DataType: LocalizedText
           ModellingRule: Optional
-          Value: {"LocaleId":"zh-CN","Text":"02 Z 轴示教"}
+          Value: {"LocaleId":"zh-CN","Text":"02 Z 示教"}
         - Name: FontSize
           Type: BaseDataVariableType
           DataType: Size
@@ -1940,7 +2287,7 @@ Children:
           Type: BaseVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 112.0
+          Value: 104.0
         - Name: Height
           Type: BaseVariableType
           DataType: Size
@@ -2039,7 +2386,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 244.0
+        Value: 230.0
       - Name: TopMargin
         Type: BaseVariableType
         DataType: Size
@@ -2049,7 +2396,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 110.0
+        Value: 106.0
       - Name: Height
         Type: BaseVariableType
         DataType: Size
@@ -2170,7 +2517,7 @@ Children:
           Type: BaseVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 110.0
+          Value: 106.0
         - Name: Height
           Type: BaseVariableType
           DataType: Size
@@ -2261,7 +2608,7 @@ Children:
           Type: BaseVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 110.0
+          Value: 106.0
         - Name: Height
           Type: BaseVariableType
           DataType: Size
@@ -2360,7 +2707,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 360.0
+        Value: 341.0
       - Name: TopMargin
         Type: BaseVariableType
         DataType: Size
@@ -2370,7 +2717,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 110.0
+        Value: 106.0
       - Name: Height
         Type: BaseVariableType
         DataType: Size
@@ -2491,7 +2838,7 @@ Children:
           Type: BaseVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 110.0
+          Value: 106.0
         - Name: Height
           Type: BaseVariableType
           DataType: Size
@@ -2582,7 +2929,7 @@ Children:
           Type: BaseVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 110.0
+          Value: 106.0
         - Name: Height
           Type: BaseVariableType
           DataType: Size
@@ -2681,7 +3028,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 476.0
+        Value: 452.0
       - Name: TopMargin
         Type: BaseVariableType
         DataType: Size
@@ -2691,7 +3038,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 110.0
+        Value: 106.0
       - Name: Height
         Type: BaseVariableType
         DataType: Size
@@ -2812,7 +3159,7 @@ Children:
           Type: BaseVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 110.0
+          Value: 106.0
         - Name: Height
           Type: BaseVariableType
           DataType: Size
@@ -2903,7 +3250,7 @@ Children:
           Type: BaseVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 110.0
+          Value: 106.0
         - Name: Height
           Type: BaseVariableType
           DataType: Size
@@ -3002,7 +3349,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 592.0
+        Value: 563.0
       - Name: TopMargin
         Type: BaseVariableType
         DataType: Size
@@ -3012,7 +3359,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 116.0
+        Value: 110.0
       - Name: Height
         Type: BaseVariableType
         DataType: Size
@@ -3133,7 +3480,7 @@ Children:
           Type: BaseVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 116.0
+          Value: 110.0
         - Name: Height
           Type: BaseVariableType
           DataType: Size
@@ -3224,7 +3571,7 @@ Children:
           Type: BaseVariableType
           DataType: Size
           ModellingRule: Optional
-          Value: 116.0
+          Value: 110.0
         - Name: Height
           Type: BaseVariableType
           DataType: Size
@@ -3316,6 +3663,327 @@ Children:
                   Type: BaseDataVariableType
                   DataType: UInt32
                   ValueRank: ScalarOrOneDimension
+    - Name: Tab07Ops
+      Type: Rectangle
+      Children:
+      - Name: LeftMargin
+        Type: BaseVariableType
+        DataType: Size
+        ModellingRule: Optional
+        Value: 678.0
+      - Name: TopMargin
+        Type: BaseVariableType
+        DataType: Size
+        ModellingRule: Optional
+        Value: 10.0
+      - Name: Width
+        Type: BaseVariableType
+        DataType: Size
+        ModellingRule: Optional
+        Value: 114.0
+      - Name: Height
+        Type: BaseVariableType
+        DataType: Size
+        ModellingRule: Optional
+        Value: 32.0
+      - Name: FillColor
+        Type: BaseDataVariableType
+        DataType: Color
+        Value: "#f6f8fb"
+        Children:
+        - Name: ConditionalConverter
+          Type: ConditionalConverter
+          Children:
+          - Name: Condition
+            Type: BaseDataVariableType
+            DataType: Boolean
+            ReferenceType: HasSource
+            Children:
+            - Name: TabEqExpr
+              Type: ExpressionEvaluator
+              Children:
+              - Name: Expression
+                Type: BaseDataVariableType
+                DataType: String
+                ReferenceType: HasParameter
+                ModellingRule: Optional
+                Value: "{0} == 6"
+              - Name: ns=2;Source0
+                Type: BaseDataVariableType
+                DataType: BaseDataType
+                ReferenceType: HasSource
+                ModellingRule: None
+                Children:
+                - Name: DynamicLink
+                  Type: DynamicLink
+                  DataType: NodePath
+                  ModellingRule: None
+                  Value: "/Objects/WriteMatches/Model/UI_State/ActiveTab"
+          - Name: TrueValue
+            Type: BaseDataVariableType
+            DataType: Color
+            ReferenceType: HasParameter
+            ModellingRule: Optional
+            Value: "#3b6e9c"
+          - Name: FalseValue
+            Type: BaseDataVariableType
+            DataType: Color
+            ReferenceType: HasParameter
+            ModellingRule: Optional
+            Value: "#f6f8fb"
+      - Name: BorderColor
+        Type: BaseDataVariableType
+        DataType: Color
+        Value: "#dce3ec"
+        Children:
+        - Name: ConditionalConverter
+          Type: ConditionalConverter
+          Children:
+          - Name: Condition
+            Type: BaseDataVariableType
+            DataType: Boolean
+            ReferenceType: HasSource
+            Children:
+            - Name: TabEqExpr
+              Type: ExpressionEvaluator
+              Children:
+              - Name: Expression
+                Type: BaseDataVariableType
+                DataType: String
+                ReferenceType: HasParameter
+                ModellingRule: Optional
+                Value: "{0} == 6"
+              - Name: ns=2;Source0
+                Type: BaseDataVariableType
+                DataType: BaseDataType
+                ReferenceType: HasSource
+                ModellingRule: None
+                Children:
+                - Name: DynamicLink
+                  Type: DynamicLink
+                  DataType: NodePath
+                  ModellingRule: None
+                  Value: "/Objects/WriteMatches/Model/UI_State/ActiveTab"
+          - Name: TrueValue
+            Type: BaseDataVariableType
+            DataType: Color
+            ReferenceType: HasParameter
+            ModellingRule: Optional
+            Value: "#3b6e9c"
+          - Name: FalseValue
+            Type: BaseDataVariableType
+            DataType: Color
+            ReferenceType: HasParameter
+            ModellingRule: Optional
+            Value: "#dce3ec"
+      - Name: BorderThickness
+        Type: BaseDataVariableType
+        DataType: Size
+        ModellingRule: Optional
+        Value: 1.0
+      - Name: CornerRadius
+        Type: BaseDataVariableType
+        DataType: Size
+        ModellingRule: Optional
+        Value: 7.0
+      - Name: Tab07OpsLbl
+        Type: Label
+        Children:
+        - Name: LeftMargin
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+        - Name: TopMargin
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+        - Name: Width
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 114.0
+        - Name: Height
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 32.0
+        - Name: Text
+          Type: BaseDataVariableType
+          DataType: LocalizedText
+          ModellingRule: Optional
+          Value: {"LocaleId":"zh-CN","Text":"07 运维中心"}
+        - Name: FontSize
+          Type: BaseDataVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 12.0
+        - Name: FontWeight
+          Type: BaseDataVariableType
+          DataType: FontWeightEnum
+          ModellingRule: Optional
+          Value: 600
+        - Name: TextColor
+          Type: BaseDataVariableType
+          DataType: Color
+          Value: "#475569"
+          Children:
+          - Name: ConditionalConverter
+            Type: ConditionalConverter
+            Children:
+            - Name: Condition
+              Type: BaseDataVariableType
+              DataType: Boolean
+              ReferenceType: HasSource
+              Children:
+              - Name: TabEqExpr
+                Type: ExpressionEvaluator
+                Children:
+                - Name: Expression
+                  Type: BaseDataVariableType
+                  DataType: String
+                  ReferenceType: HasParameter
+                  ModellingRule: Optional
+                  Value: "{0} == 6"
+                - Name: ns=2;Source0
+                  Type: BaseDataVariableType
+                  DataType: BaseDataType
+                  ReferenceType: HasSource
+                  ModellingRule: None
+                  Children:
+                  - Name: DynamicLink
+                    Type: DynamicLink
+                    DataType: NodePath
+                    ModellingRule: None
+                    Value: "/Objects/WriteMatches/Model/UI_State/ActiveTab"
+            - Name: TrueValue
+              Type: BaseDataVariableType
+              DataType: Color
+              ReferenceType: HasParameter
+              ModellingRule: Optional
+              Value: "#ffffff"
+            - Name: FalseValue
+              Type: BaseDataVariableType
+              DataType: Color
+              ReferenceType: HasParameter
+              ModellingRule: Optional
+              Value: "#475569"
+        - Name: TextHorizontalAlignment
+          Type: BaseVariableType
+          DataType: TextHorizontalAlignment
+          ModellingRule: Optional
+          Value: 1
+        - Name: TextVerticalAlignment
+          Type: BaseVariableType
+          DataType: TextVerticalAlignment
+          ModellingRule: Optional
+          Value: 1
+      - Name: Tab07OpsBtn
+        Type: Button
+        Children:
+        - Name: LeftMargin
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+        - Name: TopMargin
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+        - Name: Width
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 114.0
+        - Name: Height
+          Type: BaseVariableType
+          DataType: Size
+          ModellingRule: Optional
+          Value: 32.0
+        - Name: Text
+          Type: BaseDataVariableType
+          DataType: LocalizedText
+          ModellingRule: Optional
+          Value: {"LocaleId":"zh-CN","Text":""}
+        - Name: Style
+          Type: BaseDataVariableType
+          DataType: String
+          ModellingRule: Optional
+          Value: "Transparent"
+        - Name: BackgroundColor
+          Type: BaseDataVariableType
+          DataType: Color
+          ModellingRule: Optional
+        - Name: MouseClickHandler
+          Type: EventHandler
+          Children:
+          - Name: ListenEventType
+            Type: PropertyType
+            DataType: NodeId
+            Value: "/Types/EventTypes/BaseEventType/MouseEvent/MouseClickEvent"
+          - Name: MethodsToCall
+            Type: BaseObjectType
+            Children:
+            - Name: MethodContainer1
+              Type: BaseObjectType
+              Children:
+              - Name: ObjectPointer
+                Type: NodePointer
+                DataType: NodeId
+                Value: "/Objects/Commands/VariableCommands"
+                Children:
+                - Name: Kind
+                  Type: PropertyType
+                  DataType: NodeId
+                  Value: "/Types/ObjectTypes/BaseObjectType"
+              - Name: Method
+                Type: BaseDataVariableType
+                DataType: String
+                Value: "Set"
+              - Name: InputArguments
+                Type: BaseObjectType
+                Children:
+                - Name: VariableToModify
+                  Type: BaseDataVariableType
+                  DataType: VariablePointer
+                  Value: "/Objects/WriteMatches/Model/UI_State/CurrentScreen@Pointer"
+                - Name: Value
+                  Type: BaseDataVariableType
+                  DataType: NodeId
+                  Value: "/Objects/WriteMatches/UI/Screens/Screen07_OpsCenter"
+                - Name: ArrayIndex
+                  Type: BaseDataVariableType
+                  DataType: UInt32
+                  ValueRank: ScalarOrOneDimension
+            - Name: MethodContainer2
+              Type: BaseObjectType
+              Children:
+              - Name: ObjectPointer
+                Type: NodePointer
+                DataType: NodeId
+                Value: "/Objects/Commands/VariableCommands"
+                Children:
+                - Name: Kind
+                  Type: PropertyType
+                  DataType: NodeId
+                  Value: "/Types/ObjectTypes/BaseObjectType"
+              - Name: Method
+                Type: BaseDataVariableType
+                DataType: String
+                Value: "Set"
+              - Name: InputArguments
+                Type: BaseObjectType
+                Children:
+                - Name: VariableToModify
+                  Type: BaseDataVariableType
+                  DataType: VariablePointer
+                  Value: "/Objects/WriteMatches/Model/UI_State/ActiveTab"
+                - Name: Value
+                  Type: BaseDataVariableType
+                  DataType: Int32
+                  Value: 6
+                - Name: ArrayIndex
+                  Type: BaseDataVariableType
+                  DataType: UInt32
+                  ValueRank: ScalarOrOneDimension
     - Name: InterlockStatus
       Type: Label
       Children:
@@ -3323,7 +3991,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 716.0
+        Value: 798.0
       - Name: TopMargin
         Type: BaseVariableType
         DataType: Size
@@ -3333,7 +4001,7 @@ Children:
         Type: BaseVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 292.0
+        Value: 212.0
       - Name: Height
         Type: BaseVariableType
         DataType: Size
@@ -3342,7 +4010,7 @@ Children:
       - Name: Text
         Type: BaseDataVariableType
         DataType: LocalizedText
-        Value: {"LocaleId":"zh-CN","Text":"互锁正常 · CanStart = TRUE · EtherNet/IP"}
+        Value: {"LocaleId":"zh-CN","Text":"V5.0 · 互锁正常 · 心跳在线"}
         Children:
         - Name: ConditionalConverter
           Type: ConditionalConverter
@@ -3361,18 +4029,18 @@ Children:
             DataType: LocalizedText
             ReferenceType: HasParameter
             ModellingRule: Optional
-            Value: {"LocaleId":"zh-CN","Text":"互锁正常 · CanStart = TRUE · EtherNet/IP 在线"}
+            Value: {"LocaleId":"zh-CN","Text":"V5.0 · CanStart=TRUE · 互锁正常"}
           - Name: FalseValue
             Type: BaseDataVariableType
             DataType: LocalizedText
             ReferenceType: HasParameter
             ModellingRule: Optional
-            Value: {"LocaleId":"zh-CN","Text":"设备忙碌或互锁保护 · CanStart = FALSE"}
+            Value: {"LocaleId":"zh-CN","Text":"运行或互锁保护 · CanStart=FALSE"}
       - Name: FontSize
         Type: BaseDataVariableType
         DataType: Size
         ModellingRule: Optional
-        Value: 10.0
+        Value: 9.5
       - Name: FontWeight
         Type: BaseDataVariableType
         DataType: FontWeightEnum

@@ -2,7 +2,7 @@ Name: Screens
 Type: ScreensCategoryFolder
 Children:
 - Name: Screen01_Main
-  Id: g=6e3ac509e61143de824c4c59ae3d0311
+  Id: g=0c405539c9c74f43bdd7b4d2bf26f15b
   Supertype: Screen
   ReferenceType: HasComponent
   Children:
@@ -3501,7 +3501,7 @@ Children:
                   DataType: UInt32
                   ValueRank: ScalarOrOneDimension
 - Name: Screen02_ZCal
-  Id: g=cfad4a4181ee42089e44a1ca181fa531
+  Id: g=41eb0ce365c948c58bf3460f1367fbce
   Supertype: Screen
   ReferenceType: HasComponent
   Children:
@@ -7355,7 +7355,7 @@ Children:
                   DataType: UInt32
                   ValueRank: ScalarOrOneDimension
 - Name: Screen03_Params
-  Id: g=2573e2b8d2a743bf8a538c225a6b79c3
+  Id: g=8be849d05c5940fc916c4db7f8d89255
   Supertype: Screen
   ReferenceType: HasComponent
   Children:
@@ -15303,7 +15303,7 @@ Children:
           ModellingRule: Optional
           Value: 1
 - Name: Screen04_DigitalTwin
-  Id: g=1c2b6ceaa229432f91bacc9ea44d1519
+  Id: g=5286ce7162064d12a2daeb66df2255df
   Supertype: Screen
   ReferenceType: HasComponent
   Children:
@@ -15366,7 +15366,7 @@ Children:
       ModellingRule: Optional
       Value: 10.0
     - Name: TwinWebBrowser
-      Id: g=2b42684171a64d5db7f950b372b28e9f
+      Id: g=e2b1a6369ec64b9db95ee50497ecee25
       Type: WebBrowser
       Children:
       - Name: URL
@@ -17278,7 +17278,7 @@ Children:
                 DataType: String
                 Value: "Refresh"
 - Name: Screen05_AIWriter
-  Id: g=1f63ea0a1f4a4c0caea4093607ee8467
+  Id: g=4ebda6c4fc6346afafe7ab7ed34601cf
   Supertype: Screen
   ReferenceType: HasComponent
   Children:
@@ -19001,7 +19001,7 @@ Children:
         ModellingRule: Optional
         Value: 1
 - Name: Screen06_RagChat
-  Id: g=9d0bea96c6ce43bcb957e262a0c8db04
+  Id: g=bb799619d6ae4d708763a0ea44d5c957
   Supertype: Screen
   ReferenceType: HasComponent
   Children:
@@ -19027,6 +19027,67 @@ Children:
       Type: BaseDataVariableType
       DataType: ResourceUri
       Value: "http://127.0.0.1:8765/rag-chat.html"
+    - Class: Reference
+      Target: ns=3;i=354
+      Direction: Forward
+    - Class: Reference
+      Target: ns=3;i=356
+      Direction: Forward
+    - Class: Reference
+      Target: ns=3;i=358
+      Direction: Forward
+    - Name: LeftMargin
+      Type: BaseVariableType
+      DataType: Size
+      ModellingRule: Optional
+      Value: 18.0
+    - Name: TopMargin
+      Type: BaseVariableType
+      DataType: Size
+      ModellingRule: Optional
+      Value: 14.0
+    - Name: Width
+      Type: BaseVariableType
+      DataType: Size
+      ModellingRule: Optional
+      Value: 988.0
+    - Name: Height
+      Type: BaseVariableType
+      DataType: Size
+      ModellingRule: Optional
+      Value: 464.0
+    - Name: IncognitoMode
+      Type: BaseDataVariableType
+      DataType: Boolean
+      ModellingRule: Optional
+      Value: true
+- Name: Screen07_OpsCenter
+  Id: g=0d97b2d52e5a4b9eb6d72269890abd00
+  Supertype: Screen
+  ReferenceType: HasComponent
+  Children:
+  - Name: Width
+    Type: BaseVariableType
+    DataType: Size
+    ModellingRule: Optional
+    Value: 1024.0
+  - Name: Height
+    Type: BaseVariableType
+    DataType: Size
+    ModellingRule: Optional
+    Value: 492.0
+  - Name: BackgroundColor
+    Type: BaseDataVariableType
+    DataType: Color
+    ModellingRule: Optional
+    Value: "#f1f4f8"
+  - Name: OpsCenterWebBrowser
+    Type: WebBrowser
+    Children:
+    - Name: URL
+      Type: BaseDataVariableType
+      DataType: ResourceUri
+      Value: "http://127.0.0.1:8765/ops-center.html"
     - Class: Reference
       Target: ns=3;i=354
       Direction: Forward

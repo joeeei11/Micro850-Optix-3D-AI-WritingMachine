@@ -1,36 +1,96 @@
 Name: UI_State
+Id: g=652c542e5b6847749c8f0a48eb1aec7d
 Type: FolderType
 Children:
 - Name: ActiveTab
-  Id: g=9d7236797f8745e9932c80dd622ac33d
+  Id: g=c9052f3a44844f5384ddec8561b3c104
   Type: BaseDataVariableType
   DataType: Int32
 - Name: CurrentScreen
-  Id: g=1bc3a54d12ca4c558f1ee2515a3880f5
+  Id: g=7732dcb651d04c0cb38bcb5d6408ea3d
   Type: BaseDataVariableType
   DataType: NodeId
   Value: "/Objects/WriteMatches/UI/Screens/Screen01_Main"
 - Name: AI_PlanReady
-  Id: g=9d91a5f348664c6caa60c129adc2708f
+  Id: g=91d15a04223b4e7699b7d9414f9c3880
   Type: BaseDataVariableType
   DataType: Boolean
 - Name: AI_StatusText
-  Id: g=c0f4838c4b674135baf85696179c37dd
+  Id: g=5b7e501d73ad4cd58b2d6ba7b4e09d05
   Type: BaseDataVariableType
   DataType: String
   Value: "等待自然语言规划..."
 - Name: AI_NodeStrokeText
-  Id: g=086bc8c47e954aef8ebbe9f3718b206c
+  Id: g=3a1c8d248ab54ad68f7b34a4fc39b48b
   Type: BaseDataVariableType
   DataType: String
   Value: "节点：0 / 100 · 0 笔"
 - Name: AI_BoundsText
-  Id: g=f98875494fe04b62acdfc487d26ec4a1
+  Id: g=db9305049034441e904f1650fca016e3
   Type: BaseDataVariableType
   DataType: String
   Value: "范围：等待规划"
 - Name: AI_ExecModeText
-  Id: g=5abfab83628545b8b72e59dd79e4fca9
+  Id: g=679e4501867d4660a12ebbaa4826ad54
   Type: BaseDataVariableType
   DataType: String
   Value: "模式：真机 / F5 自动联动"
+- Name: Ops_ActiveAlarmCount
+  Id: g=b8325084eff7482290921cefa60d2ce8
+  Type: BaseDataVariableType
+  DataType: Int32
+- Name: Ops_AlarmBadgeText
+  Id: g=0f043eeacfa54217828a90aee36dd73d
+  Type: BaseDataVariableType
+  DataType: String
+  Value: "● 0 条活动报警"
+- Name: Ops_AnyAxisError
+  Id: g=d8772ee8d8204cebb254f214e53ea91c
+  Type: BaseDataVariableType
+  DataType: Boolean
+- Name: Ops_AnyAxisDisabled
+  Id: g=c52af12db85145f78881ac6a4c2ac47d
+  Type: BaseDataVariableType
+  DataType: Boolean
+- Name: Ops_ZCalWarning
+  Id: g=52c1a39b3386412996e524270b5ab196
+  Type: BaseDataVariableType
+  DataType: Boolean
+- Name: Ops_PenWearAlarm
+  Id: g=f3558239c11f427a9e82587ce6b19e36
+  Type: BaseDataVariableType
+  DataType: Boolean
+- Name: Ops_CurrentRole
+  Id: g=643c557f2631468f8a6fea83d044be14
+  Type: BaseDataVariableType
+  DataType: String
+  Value: "Operator"
+- Name: Ops_Locale
+  Id: g=287d0e60e8ff4edfa709b8bf429f1616
+  Type: BaseDataVariableType
+  DataType: String
+  Value: "zh-CN"
+- Name: Rag_PendingPrompt
+  Id: g=eeb6a124d873458cade4c72a7be78c7f
+  Type: BaseDataVariableType
+  DataType: String
+- Name: Screen02_NodeId
+  Id: g=836f784621894d1598e466a442b4034d
+  Type: BaseDataVariableType
+  DataType: NodeId
+  Value: "/Objects/WriteMatches/UI/Screens/Screen02_ZCal"
+- Name: Screen03_NodeId
+  Id: g=6fd396865c1049f3ad77b3c5b2821a47
+  Type: BaseDataVariableType
+  DataType: NodeId
+  Value: "/Objects/WriteMatches/UI/Screens/Screen03_Params"
+- Name: Screen06_NodeId
+  Id: g=a21fd18386bf4805bef65a7d02029916
+  Type: BaseDataVariableType
+  DataType: NodeId
+  Value: "/Objects/WriteMatches/UI/Screens/Screen06_RagChat"
+- Name: Screen07_NodeId
+  Id: g=828bc4501e5442bd94867a80292e19bc
+  Type: BaseDataVariableType
+  DataType: NodeId
+  Value: "/Objects/WriteMatches/UI/Screens/Screen07_OpsCenter"

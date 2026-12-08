@@ -9,8 +9,23 @@ Children:
   Value: 
    {
     "Type": 12,
-    "Dimensions": [1,3],
+    "Dimensions": [16,3],
     "Body": [
-     "","en-US","zh-CN"
+     "","en-US","zh-CN",
+     "Tab01","01 Main","01 主监控",
+     "Tab02","02 Z-Teach","02 Z 示教",
+     "Tab03","03 Params/IO","03 参数 I/O",
+     "Tab04","04 3D Twin","04 3D 孪生",
+     "Tab05","05 AI Writer","05 AI 书写",
+     "Tab06","06 RAG Help","06 RAG 助手",
+     "Tab07","07 Ops Center","07 运维中心",
+     "CycleStop","Cycle Stop (DI-21)","软中止 STOP (DI-21)",
+     "Header01","3-Axis Writing Machine · Micro850 HMI","三轴自动写字机 · Micro850 HMI",
+     "Header02","Z-Axis Teach Calibration & Bed Leveling","Z 轴示教标定与三点平面调平",
+     "Header03","Process Parameters & Hardware I/O","工艺参数设定与硬件 I/O 诊断",
+     "Header04","3D Digital Twin · Real-Time Simulation","3D 数字孪生 · 十字滑台实时仿真",
+     "Header05","AI Smart Writer · Multi-Source Workspace","AI 智能书写 · 自然语言路径规划",
+     "Header06","RAG Industrial Assistant · Retrieve-First","RAG 工业知识库 · 先检索后回答",
+     "Header07","Operations Center · Alarms / SQLite / RBAC","运维中心 · 报警 / 配方 / 历史 / 权限"
     ]
    }

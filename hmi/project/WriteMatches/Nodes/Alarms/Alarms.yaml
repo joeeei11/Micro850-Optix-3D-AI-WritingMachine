@@ -1,3 +1,532 @@
 Name: Alarms
 Id: g=3293e7cd8de0bb06cc725e017a984470
 Type: AlarmsCategoryFolder
+Children:
+- Name: ALM01_EStopCycleStop
+  Id: g=6aeea49340e74ff1ad3818b5e9cdd7e3
+  Type: OffNormalAlarmController
+  Children:
+  - Name: NormalStateValue
+    Id: g=5559877ed9b9150c44bd3c5def7a5aa7
+    Type: BaseDataVariableType
+    DataType: Double
+  - Name: InputValue
+    Id: g=fb0f203dde7fe303b2ef66c7077c1a69
+    Type: BaseDataVariableType
+    DataType: Double
+    Children:
+    - Name: DynamicLink
+      Id: g=f412340b8dfe40b6b8866a086650921a
+      Type: DynamicLink
+      DataType: NodePath
+      Value: "../../../Model/PLC_Interface/HMI_Stop"
+  - Name: LastEvent
+    Id: g=4f1a8acf6905e558db7450bc7529cecf
+    Type: BaseDataVariableType
+    DataType: BaseDataType
+    ValueRank: OneDimension
+    ArrayDimensions: [0]
+  - Class: Reference
+    Target: ns=19;i=81
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=82
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=83
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=130
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=135
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=132
+    Direction: Forward
+  - Name: Message
+    Id: g=06bb94afaef4584fe7f2ce61bb1a0df9
+    Type: BaseDataVariableType
+    DataType: LocalizedText
+    Value: {"LocaleId":"zh-CN","Text":"ALM-01 物理急停 / 软中止触发 (DI-21 / HMI_Stop)"}
+  - Name: Severity
+    Id: g=db32b07f34423118131daab124d7da1f
+    Type: BaseDataVariableType
+    DataType: UInt16
+    Value: 900
+  - Name: AutoAcknowledge
+    Id: g=990de1eb7c02094076653eee3e0aa200
+    Type: BaseDataVariableType
+    DataType: Boolean
+  - Name: AutoConfirm
+    Id: g=820c7542a42ed8d33c5b2686eeb0ed76
+    Type: BaseDataVariableType
+    DataType: Boolean
+    Value: true
+  - Name: Enabled
+    Id: g=8a22dc0d2c353a4557f164df7c6e0a0c
+    Type: BaseDataVariableType
+    DataType: Boolean
+    Value: true
+- Name: ALM02_AxisPtoError
+  Id: g=5b2c92bb28bd4b8db93805fe0cc08180
+  Type: OffNormalAlarmController
+  Children:
+  - Name: NormalStateValue
+    Id: g=0a07357aa17dffdf0fea2780ff43eb33
+    Type: BaseDataVariableType
+    DataType: Double
+  - Name: InputValue
+    Id: g=ae14377c7a39fe136309f7310e8283d0
+    Type: BaseDataVariableType
+    DataType: Double
+    Children:
+    - Name: DynamicLink
+      Id: g=05af0f81e04f4579ada6a6836047ce36
+      Type: DynamicLink
+      DataType: NodePath
+      Value: "../../../Model/UI_State/Ops_AnyAxisError"
+  - Name: LastEvent
+    Id: g=6d7429f8d99caf8e9c8faf62285b96a4
+    Type: BaseDataVariableType
+    DataType: BaseDataType
+    ValueRank: OneDimension
+    ArrayDimensions: [0]
+  - Class: Reference
+    Target: ns=19;i=81
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=82
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=83
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=130
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=135
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=132
+    Direction: Forward
+  - Name: Message
+    Id: g=0b0d44f6da7966968beed94bfa6bed42
+    Type: BaseDataVariableType
+    DataType: LocalizedText
+    Value: {"LocaleId":"zh-CN","Text":"ALM-02 三轴伺服/PTO 报错 (HMI_ErrID1..3 <> 0)"}
+  - Name: Severity
+    Id: g=baa7ac327fa20c0aac5236342546dbc3
+    Type: BaseDataVariableType
+    DataType: UInt16
+    Value: 850
+  - Name: AutoAcknowledge
+    Id: g=2cfca918dd28547db4a39f30b3c0276a
+    Type: BaseDataVariableType
+    DataType: Boolean
+  - Name: AutoConfirm
+    Id: g=5a94884a6ade13c9682964df26b5ac8b
+    Type: BaseDataVariableType
+    DataType: Boolean
+    Value: true
+  - Name: Enabled
+    Id: g=612c6215aea75fb7aae661825c449ff2
+    Type: BaseDataVariableType
+    DataType: Boolean
+    Value: true
+- Name: ALM03_AxisDisabled
+  Id: g=7a84813fdb944cebbc7cf1f1a5aede7d
+  Type: OffNormalAlarmController
+  Children:
+  - Name: NormalStateValue
+    Id: g=d79c0bdf82e88d9410588294085ac6e6
+    Type: BaseDataVariableType
+    DataType: Double
+  - Name: InputValue
+    Id: g=fb821d6e7da0c2df69ccdd2fb10652da
+    Type: BaseDataVariableType
+    DataType: Double
+    Children:
+    - Name: DynamicLink
+      Id: g=d8ca5e1c056c4c74b26694c0d1dfd612
+      Type: DynamicLink
+      DataType: NodePath
+      Value: "../../../Model/UI_State/Ops_AnyAxisDisabled"
+  - Name: LastEvent
+    Id: g=fe6fc833e69f1931ba19d28ef2642a47
+    Type: BaseDataVariableType
+    DataType: BaseDataType
+    ValueRank: OneDimension
+    ArrayDimensions: [0]
+  - Class: Reference
+    Target: ns=19;i=81
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=82
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=83
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=130
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=135
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=132
+    Direction: Forward
+  - Name: Message
+    Id: g=8a58c112985fd5c4b20970ec9c87ffc9
+    Type: BaseDataVariableType
+    DataType: LocalizedText
+    Value: {"LocaleId":"zh-CN","Text":"ALM-03 伺服轴掉使能 (Status1..3 = FALSE)"}
+  - Name: Severity
+    Id: g=c6a270806fbf65d53b4fb04677051c2d
+    Type: BaseDataVariableType
+    DataType: UInt16
+    Value: 800
+  - Name: AutoAcknowledge
+    Id: g=a1597d79d425a108951bb0f63cba6e7c
+    Type: BaseDataVariableType
+    DataType: Boolean
+  - Name: AutoConfirm
+    Id: g=42b9d0fe4c78da4c029de90722539f73
+    Type: BaseDataVariableType
+    DataType: Boolean
+    Value: true
+  - Name: Enabled
+    Id: g=81f63818debe8a5d7f9f1a46cb2ce7e4
+    Type: BaseDataVariableType
+    DataType: Boolean
+    Value: true
+- Name: ALM04_CommWatchdog
+  Id: g=ccc3741c46fa49e0992e0d19898d27fb
+  Type: OffNormalAlarmController
+  Children:
+  - Name: NormalStateValue
+    Id: g=faae0159633dce6890cfe498cba3b515
+    Type: BaseDataVariableType
+    DataType: Double
+  - Name: InputValue
+    Id: g=42802bf29e2e4cfeb23dc25d2e9dea61
+    Type: BaseDataVariableType
+    DataType: Double
+    Children:
+    - Name: DynamicLink
+      Id: g=b3c70a0d6acc4fc28e463209c1fbde81
+      Type: DynamicLink
+      DataType: NodePath
+      Value: "../../../Model/PLC_Interface/HMI_CommLost"
+  - Name: LastEvent
+    Id: g=edc39c80ac915c9d35ace19601cae337
+    Type: BaseDataVariableType
+    DataType: BaseDataType
+    ValueRank: OneDimension
+    ArrayDimensions: [0]
+  - Class: Reference
+    Target: ns=19;i=81
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=82
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=83
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=130
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=135
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=132
+    Direction: Forward
+  - Name: Message
+    Id: g=533a429ba21ec2073894bbab6ffa41ac
+    Type: BaseDataVariableType
+    DataType: LocalizedText
+    Value: {"LocaleId":"zh-CN","Text":"ALM-04 PLC<->HMI 通信看门狗超时 (HMI_CommLost)"}
+  - Name: Severity
+    Id: g=a17f950a944fc9f1ad7cd1f1313c99cc
+    Type: BaseDataVariableType
+    DataType: UInt16
+    Value: 850
+  - Name: AutoAcknowledge
+    Id: g=a751b7d10a19e3cf306ce1460ced756c
+    Type: BaseDataVariableType
+    DataType: Boolean
+  - Name: AutoConfirm
+    Id: g=9a6c7ae5bf8d15fbe3d7011cbea6e49b
+    Type: BaseDataVariableType
+    DataType: Boolean
+    Value: true
+  - Name: Enabled
+    Id: g=52303edc8a40f3da702a591d1cc9738b
+    Type: BaseDataVariableType
+    DataType: Boolean
+    Value: true
+- Name: ALM05_ZSoftLimit
+  Id: g=77cb90020b6746c7b30036b9d372cf30
+  Type: OffNormalAlarmController
+  Children:
+  - Name: NormalStateValue
+    Id: g=d8e8ca583b9273f3ef2826ed8d9f59e8
+    Type: BaseDataVariableType
+    DataType: Double
+  - Name: InputValue
+    Id: g=830640ae68f44ddb4d8bbc07f4e4a4b5
+    Type: BaseDataVariableType
+    DataType: Double
+    Children:
+    - Name: DynamicLink
+      Id: g=66a35a06808f4b5e978740bacdf88b78
+      Type: DynamicLink
+      DataType: NodePath
+      Value: "../../../Model/PLC_Interface/HMI_ZSoftLimitHit"
+  - Name: LastEvent
+    Id: g=0e70ef118a5dfa32fc4c6386a1bb5c76
+    Type: BaseDataVariableType
+    DataType: BaseDataType
+    ValueRank: OneDimension
+    ArrayDimensions: [0]
+  - Class: Reference
+    Target: ns=19;i=81
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=82
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=83
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=130
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=135
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=132
+    Direction: Forward
+  - Name: Message
+    Id: g=38a6d8be6683281d68c5621b4008b961
+    Type: BaseDataVariableType
+    DataType: LocalizedText
+    Value: {"LocaleId":"zh-CN","Text":"ALM-05 Z 轴点动触发软件行程限位 (HMI_ZSoftLimitHit)"}
+  - Name: Severity
+    Id: g=35106509257910017f5a72bdccf2cae5
+    Type: BaseDataVariableType
+    DataType: UInt16
+    Value: 600
+  - Name: AutoAcknowledge
+    Id: g=2687929d47756380564043a3d261a8ae
+    Type: BaseDataVariableType
+    DataType: Boolean
+  - Name: AutoConfirm
+    Id: g=66f0c0fe9b2208038f128d6fa216b6aa
+    Type: BaseDataVariableType
+    DataType: Boolean
+    Value: true
+  - Name: Enabled
+    Id: g=ea27da9fdb00cff0ea220c6a2fccb270
+    Type: BaseDataVariableType
+    DataType: Boolean
+    Value: true
+- Name: ALM06_ZNotCalibrated
+  Id: g=f7925f5658a44e5ca421679cd904df5b
+  Type: OffNormalAlarmController
+  Children:
+  - Name: NormalStateValue
+    Id: g=b3081112f860d87f7ff314acc45d8e96
+    Type: BaseDataVariableType
+    DataType: Double
+  - Name: InputValue
+    Id: g=76d7ce37fefc002455c966447249e126
+    Type: BaseDataVariableType
+    DataType: Double
+    Children:
+    - Name: DynamicLink
+      Id: g=2f2dc9fc479a49069e9b81f4ae937d17
+      Type: DynamicLink
+      DataType: NodePath
+      Value: "../../../Model/UI_State/Ops_ZCalWarning"
+  - Name: LastEvent
+    Id: g=6c72e6ec5f5198d4353514c79ad88d10
+    Type: BaseDataVariableType
+    DataType: BaseDataType
+    ValueRank: OneDimension
+    ArrayDimensions: [0]
+  - Class: Reference
+    Target: ns=19;i=81
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=82
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=83
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=130
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=135
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=132
+    Direction: Forward
+  - Name: Message
+    Id: g=09bef50f806cf0668720be0b84b49360
+    Type: BaseDataVariableType
+    DataType: LocalizedText
+    Value: {"LocaleId":"zh-CN","Text":"ALM-06 Z 轴未完成示教标定 (HMI_ZCalReady = FALSE)"}
+  - Name: Severity
+    Id: g=7ae52935af4d841edf507f9f831cc809
+    Type: BaseDataVariableType
+    DataType: UInt16
+    Value: 400
+  - Name: AutoAcknowledge
+    Id: g=d0636e89adc58b1795bca61ce5501885
+    Type: BaseDataVariableType
+    DataType: Boolean
+  - Name: AutoConfirm
+    Id: g=e3f5bd8490ad6ff9baf21c5d30d132bd
+    Type: BaseDataVariableType
+    DataType: Boolean
+    Value: true
+  - Name: Enabled
+    Id: g=a9dc34f05f91bbc9c56e2fd4eaafe64f
+    Type: BaseDataVariableType
+    DataType: Boolean
+    Value: true
+- Name: ALM07_DynHandshakeErr
+  Id: g=0d3fa323bc6a487493fc0a68eea74c95
+  Type: OffNormalAlarmController
+  Children:
+  - Name: NormalStateValue
+    Id: g=92482d58fb6f23ff5d5ae887d8c554a7
+    Type: BaseDataVariableType
+    DataType: Double
+  - Name: InputValue
+    Id: g=8b66d9666b1702682ead865f3450da55
+    Type: BaseDataVariableType
+    DataType: Double
+    Children:
+    - Name: DynamicLink
+      Id: g=331b8a9a52894e43b158c6885b9ad7a9
+      Type: DynamicLink
+      DataType: NodePath
+      Value: "../../../Model/PLC_Interface/HMI_DynErr"
+  - Name: LastEvent
+    Id: g=8f3df499ef0fea5e57a0d16b85a44c44
+    Type: BaseDataVariableType
+    DataType: BaseDataType
+    ValueRank: OneDimension
+    ArrayDimensions: [0]
+  - Class: Reference
+    Target: ns=19;i=81
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=82
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=83
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=130
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=135
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=132
+    Direction: Forward
+  - Name: Message
+    Id: g=f452089a89e7416b5ffb5715437134b2
+    Type: BaseDataVariableType
+    DataType: LocalizedText
+    Value: {"LocaleId":"zh-CN","Text":"ALM-07 动态轨迹原子校验或分片续传异常 (HMI_DynErr)"}
+  - Name: Severity
+    Id: g=868a17e73166e2b9a214f24432d5287c
+    Type: BaseDataVariableType
+    DataType: UInt16
+    Value: 700
+  - Name: AutoAcknowledge
+    Id: g=703075ebf9530c62b1cebc26a70cb03a
+    Type: BaseDataVariableType
+    DataType: Boolean
+  - Name: AutoConfirm
+    Id: g=73724003e1c7a35f0e33f071a9c8e23f
+    Type: BaseDataVariableType
+    DataType: Boolean
+    Value: true
+  - Name: Enabled
+    Id: g=09934fc19b30b75c2772474928c41811
+    Type: BaseDataVariableType
+    DataType: Boolean
+    Value: true
+- Name: ALM08_PenWearLimit
+  Id: g=882d75b648444fd5809c9cfec141655d
+  Type: OffNormalAlarmController
+  Children:
+  - Name: NormalStateValue
+    Id: g=2984a9189025729c08ca8eebf39bc7dd
+    Type: BaseDataVariableType
+    DataType: Double
+  - Name: InputValue
+    Id: g=806eb66fc83e5c12bd400a7c910fc271
+    Type: BaseDataVariableType
+    DataType: Double
+    Children:
+    - Name: DynamicLink
+      Id: g=6d78528fca38484ab6d381ff01bb6b68
+      Type: DynamicLink
+      DataType: NodePath
+      Value: "../../../Model/UI_State/Ops_PenWearAlarm"
+  - Name: LastEvent
+    Id: g=177c49d7b42501bba1b3db4aaa268aba
+    Type: BaseDataVariableType
+    DataType: BaseDataType
+    ValueRank: OneDimension
+    ArrayDimensions: [0]
+  - Class: Reference
+    Target: ns=19;i=81
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=82
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=83
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=130
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=135
+    Direction: Forward
+  - Class: Reference
+    Target: ns=19;i=132
+    Direction: Forward
+  - Name: Message
+    Id: g=342e490ba344bf288cd86370e7a4053d
+    Type: BaseDataVariableType
+    DataType: LocalizedText
+    Value: {"LocaleId":"zh-CN","Text":"ALM-08 笔芯耗材里程超预警阈值 (建议更换笔芯)"}
+  - Name: Severity
+    Id: g=506006fc26a82e77a6db58b2b6803073
+    Type: BaseDataVariableType
+    DataType: UInt16
+    Value: 350
+  - Name: AutoAcknowledge
+    Id: g=1df2882a49da0a5594de8d1f7fff8b73
+    Type: BaseDataVariableType
+    DataType: Boolean
+  - Name: AutoConfirm
+    Id: g=ef57b26ed6f49e2ef0a787f8e3a57953
+    Type: BaseDataVariableType
+    DataType: Boolean
+    Value: true
+  - Name: Enabled
+    Id: g=125539a6a40609293fec127201bc4968
+    Type: BaseDataVariableType
+    DataType: Boolean
+    Value: true

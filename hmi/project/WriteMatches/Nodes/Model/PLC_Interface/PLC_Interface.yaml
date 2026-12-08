@@ -1,741 +1,1170 @@
 Name: PLC_Interface
+Id: g=14ac5f25dd9c48289f66754eb751e7bb
 Type: FolderType
 Children:
 - Name: HMI_StartHNUST
-  Id: g=1539cc8d61634856961fa7612ae34760
+  Id: g=3c16daaa6e464a64abae6337ed08be56
   Type: BaseDataVariableType
   DataType: Boolean
   Children:
   - Name: DynamicLink
+    Id: g=c628ff6650c84544bc760c4a9b796938
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_StartHNUST"
     Children:
     - Name: Mode
+      Id: g=f76ed529d0b74454be1492b6b113ce68
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_JogZDown
-  Id: g=847ef45392964d43af5874cc472893d2
+  Id: g=bd9127e47f7641ae8e68d06255cc8833
   Type: BaseDataVariableType
   DataType: Boolean
   Children:
   - Name: DynamicLink
+    Id: g=0d0edc4e0cfc4af5beedb127ef1af2aa
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_JogZDown"
     Children:
     - Name: Mode
+      Id: g=31e1dc1d8b4147bd814d49ea9bf32d43
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_JogZUp
-  Id: g=c1e5dfcbe4924896a3c4860b2bbf659a
+  Id: g=725df21224bd43199f788e0831ac2805
   Type: BaseDataVariableType
   DataType: Boolean
   Children:
   - Name: DynamicLink
+    Id: g=8841bcce1acb4c25bccca411a61dfd00
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_JogZUp"
     Children:
     - Name: Mode
+      Id: g=8cc4411a726740e0af609aa43fe253a1
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_CalRecord
-  Id: g=24c8462a3dfc455fbc8ae2a59eac6d2a
+  Id: g=196745058e39474fb1379ed62046c3cd
   Type: BaseDataVariableType
   DataType: Boolean
   Children:
   - Name: DynamicLink
+    Id: g=3aff0318f47749e7ab7813bdaafc745a
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_CalRecord"
     Children:
     - Name: Mode
+      Id: g=30b7cd7c131e4c00a83460cbc0f5a980
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_CalGoMid
-  Id: g=075e6cf904664131abb5ae18d4264b9f
+  Id: g=e6b3d09628254816a74e73f5511a710c
   Type: BaseDataVariableType
   DataType: Boolean
   Children:
   - Name: DynamicLink
+    Id: g=a0242095eeb948df9ab64f169923eeb4
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_CalGoMid"
     Children:
     - Name: Mode
+      Id: g=c20714f783d44d939f097b9fa7af69a2
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_Stop
-  Id: g=873c49a9369e4189a45160d4c185090c
+  Id: g=ab033e4bcb1b4d94893cb20b0c868733
   Type: BaseDataVariableType
   DataType: Boolean
   Children:
   - Name: DynamicLink
+    Id: g=0f754b9ffed544119dc2c3f4f62f5d82
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_Stop"
     Children:
     - Name: Mode
+      Id: g=6a207c3b750e4a55ae6112daed0e269a
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_State
-  Id: g=f1e02a79c7124ed88681a20b4cf3d3cb
+  Id: g=2109a119ba8e40e192d8a9ccef96e95f
   Type: BaseDataVariableType
   DataType: Int32
   Value: 31
   Children:
   - Name: DynamicLink
+    Id: g=1f3a7ef50b9648cbb48b8a4510103da1
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_State"
 - Name: HMI_Idx
-  Id: g=ab63f8f94abb460e8ecff6e398251a85
+  Id: g=40b82b8fbfc54934be8f0989fb2a207c
   Type: BaseDataVariableType
   DataType: Int32
   Value: 9
   Children:
   - Name: DynamicLink
+    Id: g=ddb9c234a7a346aa8334f48b091d1f1b
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_Idx"
 - Name: HMI_Progress
-  Id: g=288befe7d29d4736b57ff8e3cb817cdd
+  Id: g=9dfeda95f00043419e639d4d1584b10c
   Type: BaseDataVariableType
   DataType: Int32
   Value: 36
   Children:
   - Name: DynamicLink
+    Id: g=04b8943460654f558d7169ca11ae761e
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_Progress"
 - Name: HMI_CanStart
-  Id: g=0bc8c5726de74a2bab11583507120fdd
+  Id: g=d05683c23ba2450abe2fe40ff245cc6e
   Type: BaseDataVariableType
   DataType: Boolean
   Value: true
   Children:
   - Name: DynamicLink
+    Id: g=05f0822077b34bcba90bdd6588a78dbd
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_CanStart"
 - Name: HMI_CurPen
-  Id: g=06a52bdb829e4d64a5a8d16216a31081
+  Id: g=12e44ddea3c84310923f6c1ccb84d49b
   Type: BaseDataVariableType
   DataType: Boolean
   Value: true
   Children:
   - Name: DynamicLink
+    Id: g=12c9eb0048754cdeb9d5ccf253ae2c79
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_CurPen"
 - Name: HMI_DiagActive
-  Id: g=f817c581ba3f4ef183d5c1f32aaec9ba
+  Id: g=10e2e619f94641be87db4f9fb924a491
   Type: BaseDataVariableType
   DataType: Boolean
   Value: true
   Children:
   - Name: DynamicLink
+    Id: g=eca21aead89e490aa22e93b1666463c8
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_DiagActive"
 - Name: HMI_ZCalCount
-  Id: g=ef4dde3b9aea4be9889617dd97ec79e5
+  Id: g=7bb1aff7b4ba4f3a9eb6af51a12f94c5
   Type: BaseDataVariableType
   DataType: Int32
   Value: 2
   Children:
   - Name: DynamicLink
+    Id: g=d9b6844ce8e2449796e4b52988ad401e
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_ZCalCount"
 - Name: HMI_ZCalReady
-  Id: g=09b8fb81478e4ee78ff89724227809f2
+  Id: g=3e571d77d5704252b899b1bcf08d66f5
   Type: BaseDataVariableType
   DataType: Boolean
   Value: true
   Children:
   - Name: DynamicLink
+    Id: g=a48d68f6dee84f08908eeafbd224d49a
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_ZCalReady"
 - Name: HMI_ZCurPos
-  Id: g=e68699057d1f41b2bde8d2dd5c6e843f
+  Id: g=f129471c105b4af9b7e2f2e8dc00a4fa
   Type: BaseDataVariableType
   DataType: Float
   Value: -18.0
   Children:
   - Name: DynamicLink
+    Id: g=a89f6aac5bad4d67be6f357c4904228e
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_ZCurPos"
 - Name: HMI_ZBottom
-  Id: g=9e4c0979bbfa40fea8958f56090b01c9
+  Id: g=b2942d26ed014ca9a5d855cceb229e34
   Type: BaseDataVariableType
   DataType: Float
   Value: -18.0
   Children:
   - Name: DynamicLink
+    Id: g=c1fdc8c2e307407397f43df6839fcac0
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_ZBottom"
 - Name: HMI_ZTop
-  Id: g=c99fb13d52614ac0a19f8760c1c9ef4b
+  Id: g=cf63be14722f426b87ba5c47d0e2ff66
   Type: BaseDataVariableType
   DataType: Float
   Value: 12.0
   Children:
   - Name: DynamicLink
+    Id: g=c6bfe99fc8324798ad303950a1b03ea1
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_ZTop"
 - Name: HMI_ZMid
-  Id: g=462b0c2f8cfc4e5287ae73635072da38
+  Id: g=2e45a9291cc54849bb1e08d6353fcc20
   Type: BaseDataVariableType
   DataType: Float
   Value: -3.0
   Children:
   - Name: DynamicLink
+    Id: g=a248b4d8f659405c85a56e232d459993
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_ZMid"
 - Name: HMI_OriginX
-  Id: g=10cae19beab44917a8f1e95983d6b265
+  Id: g=e088d5dd2ebe4700953557f3ed66ac1f
   Type: BaseDataVariableType
   DataType: Float
   Value: 4.0
   Children:
   - Name: DynamicLink
+    Id: g=e2d3a9e03685425e8ccec7433d2fd4d3
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_OriginX"
     Children:
     - Name: Mode
+      Id: g=a5ed3cd91f144b51ab93907951a621e8
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_OriginY
-  Id: g=4cd2d7cb288a49a3bd9a8fb56e2160d5
+  Id: g=860e248292334f5e83f8a94e5602bef7
   Type: BaseDataVariableType
   DataType: Float
   Value: 20.0
   Children:
   - Name: DynamicLink
+    Id: g=20eb80feda754649977e516048200ea3
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_OriginY"
     Children:
     - Name: Mode
+      Id: g=521eb2cff5c441afa8399459f66e25af
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_CharW
-  Id: g=50b39d0e3c7540e9a981ecc5bfb43f52
+  Id: g=ad1a9ee2a12543d6a7f9241dd7b00592
   Type: BaseDataVariableType
   DataType: Float
   Value: 10.0
   Children:
   - Name: DynamicLink
+    Id: g=c8afad281ece494da4ce9e872681ac03
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_CharW"
     Children:
     - Name: Mode
+      Id: g=aedd4de34dd94b519d46f085528b564c
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_CharH
-  Id: g=6621ba2055de4071a072b8a9eb70cef9
+  Id: g=99958d9b4c0945b38fb793aff63546f1
   Type: BaseDataVariableType
   DataType: Float
   Value: 20.0
   Children:
   - Name: DynamicLink
+    Id: g=3c081ce611dd47d393dd60232bc21ae6
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_CharH"
     Children:
     - Name: Mode
+      Id: g=5c8456fce7914b95b75c027983fff1c9
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_CharGap
-  Id: g=5d44dfc2f1184b0aad480588175a0def
+  Id: g=aee26a427452473393e00d4dcd890d5a
   Type: BaseDataVariableType
   DataType: Float
   Value: 3.0
   Children:
   - Name: DynamicLink
+    Id: g=26a1de5cb2b44311830f0b2af6c0bad6
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_CharGap"
     Children:
     - Name: Mode
+      Id: g=26537c6b80f74228b8571ceb10ebcb7c
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_ZJogStep
-  Id: g=128e0627ae1c4cd6aeb40a71c0b15b55
+  Id: g=eda9c02cbe034a30be99b6405324acc0
   Type: BaseDataVariableType
   DataType: Float
   Value: 1.0
   Children:
   - Name: DynamicLink
+    Id: g=a5915478602e4b319f5cbeb7f2eee075
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_ZJogStep"
     Children:
     - Name: Mode
+      Id: g=f50fcdbbec8b4d34818972d9d557bb15
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_T_XY_ms
-  Id: g=910c0fbefdf84909a2ec6c955cd126df
+  Id: g=a78234db932c4dde9404e2e40d5772d7
   Type: BaseDataVariableType
   DataType: Int32
   Value: 400
   Children:
   - Name: DynamicLink
+    Id: g=8170d96e1cd64beb95f0b6ea16d779fb
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_T_XY_ms"
     Children:
     - Name: Mode
+      Id: g=dde59d2ab00e4faba600df523c35c06f
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_T_Z_ms
-  Id: g=505137588098486d8fdc635c57785a8f
+  Id: g=ac04af92a99c4a4f99b9661e18741227
   Type: BaseDataVariableType
   DataType: Int32
   Value: 1500
   Children:
   - Name: DynamicLink
+    Id: g=3bdbfef194d346d6b98ad14dc90ed583
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_T_Z_ms"
     Children:
     - Name: Mode
+      Id: g=b5001055ad7e447484cd06e829a1917e
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_T_Gap_ms
-  Id: g=0017f26b61d24738a5890824c8c37fc4
+  Id: g=5b88755504af44c79beeef8f0f662d94
   Type: BaseDataVariableType
   DataType: Int32
   Value: 400
   Children:
   - Name: DynamicLink
+    Id: g=cf6cadf2277b40689839205e77024278
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_T_Gap_ms"
     Children:
     - Name: Mode
+      Id: g=e79ce30243794425ba37e1d7ca328960
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_FootprintX2
-  Id: g=4cba2575693b403c95d0409df581a035
+  Id: g=d9255bbf7b824fe5b2d22011a2e39b39
   Type: BaseDataVariableType
   DataType: Float
   Value: 66.0
   Children:
   - Name: DynamicLink
+    Id: g=c184d13cf1b941af923f3063765ae361
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_FootprintX2"
 - Name: HMI_FootprintY2
-  Id: g=e339064aae32466789df7c918cb97a51
+  Id: g=d905d5157510479cb77f3fc44931c8b6
   Type: BaseDataVariableType
   DataType: Float
   Value: 40.0
   Children:
   - Name: DynamicLink
+    Id: g=5915ba9f949d41b4857a5e3f4afa97e7
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_FootprintY2"
 - Name: HMI_StartDyn
+  Id: g=c6d9d4c161b64e0ca441c5d4c5597d3d
   Type: BaseDataVariableType
   DataType: Boolean
   Children:
   - Name: DynamicLink
+    Id: g=1b2e450ceda4461c904126f73995364f
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_StartDyn"
     Children:
     - Name: Mode
+      Id: g=7dd09a46313144399a51c69f855bb2d7
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_DynCount
+  Id: g=1d05c4a33dff4875bcda41352168abdf
   Type: BaseDataVariableType
   DataType: Int32
   Children:
   - Name: DynamicLink
+    Id: g=461bd9568f704a9c89dd9f0933c59ecd
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_DynCount"
     Children:
     - Name: Mode
+      Id: g=70ce9e68ef584a90aec9d3bd156a6a18
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_DynX
+  Id: g=91bb285b0f1e463e80e3d39371972a62
   Type: BaseDataVariableType
   DataType: Float
   ValueRank: OneDimension
   ArrayDimensions: [100]
   Children:
   - Name: DynamicLink
+    Id: g=53f2a27dc042434ab4721b990596c96a
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_DynX"
     Children:
     - Name: Mode
+      Id: g=9a7d4b3a40794a48a2d974d14a383d82
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_DynY
+  Id: g=3c3cc6d842754d7981640df4acc08865
   Type: BaseDataVariableType
   DataType: Float
   ValueRank: OneDimension
   ArrayDimensions: [100]
   Children:
   - Name: DynamicLink
+    Id: g=9c26c9d846a04316afcf8a53db74b44b
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_DynY"
     Children:
     - Name: Mode
+      Id: g=c5303101f2d043f69c2545a4552b6bd0
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_DynPen
+  Id: g=6478ad1b89754f9a9f7babb5ab274c1a
   Type: BaseDataVariableType
   DataType: Boolean
   ValueRank: OneDimension
   ArrayDimensions: [100]
   Children:
   - Name: DynamicLink
+    Id: g=5cd863bab98f4933a427519ea0494cd4
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_DynPen"
     Children:
     - Name: Mode
+      Id: g=22125341e35347578d84c86a51857cc8
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: HMI_DynDiag
+  Id: g=88f8cd6b79c94fb6bdd0dd515ed6b0a0
   Type: BaseDataVariableType
   DataType: Boolean
   ValueRank: OneDimension
   ArrayDimensions: [100]
   Children:
   - Name: DynamicLink
+    Id: g=2c23adfeae0c49c89e2ef5cf067a8b72
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_DynDiag"
     Children:
     - Name: Mode
+      Id: g=0de25cec71494a98a7ffc51d2ab99e41
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
-- Name: Pos1
-  Id: g=12da684c241e4db2a956adf1bf96334c
+- Name: HMI_ActPos1
+  Id: g=cc9abf67ab224214b333f94d48146000
   Type: BaseDataVariableType
   DataType: Float
   Value: 27.0
   Children:
   - Name: DynamicLink
+    Id: g=2a7c952b5e1d4295a9ad940ae51dfe62
     Type: DynamicLink
     DataType: NodePath
-    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/Pos1"
-- Name: Pos2
-  Id: g=a3463c5540674b92a230e284aae7763d
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_ActPos1"
+- Name: HMI_ActPos2
+  Id: g=f727ea487aec442b8a61d81464a803cf
   Type: BaseDataVariableType
   DataType: Float
   Value: 40.0
   Children:
   - Name: DynamicLink
+    Id: g=244d9dcabf0d47dc9e6251feaab02e4d
     Type: DynamicLink
     DataType: NodePath
-    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/Pos2"
-- Name: Pos3
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_ActPos2"
+- Name: HMI_ActPos3
+  Id: g=1252e412cd2a4d42b76f6c4a69409be4
   Type: BaseDataVariableType
   DataType: Float
   Value: -18.0
   Children:
   - Name: DynamicLink
+    Id: g=6ee48e473aee4296a9d88820363e7ac3
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_ActPos3"
+- Name: HMI_ErrID1
+  Id: g=1b8bf357df1b4a3d8e9869e106afa02d
+  Type: BaseDataVariableType
+  DataType: Int32
+  Children:
+  - Name: DynamicLink
+    Id: g=082c34d725f149e69d547392a4c367c7
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_ErrID1"
+- Name: HMI_ErrID2
+  Id: g=bbba4a707096462f9c17f275ce97d45a
+  Type: BaseDataVariableType
+  DataType: Int32
+  Children:
+  - Name: DynamicLink
+    Id: g=c915005c2e7f42fa89f58f9dee826791
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_ErrID2"
+- Name: HMI_ErrID3
+  Id: g=180d583e4251401eb070832f2cf71488
+  Type: BaseDataVariableType
+  DataType: Int32
+  Children:
+  - Name: DynamicLink
+    Id: g=a1e6afdddbc34df0a0cdf64b492b7eec
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_ErrID3"
+- Name: HMI_Heartbeat
+  Id: g=3a5f009bda9f4c46ae024642c2336806
+  Type: BaseDataVariableType
+  DataType: Boolean
+  Children:
+  - Name: DynamicLink
+    Id: g=81a5ca81ad3f416faa0fc5d493efa663
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_Heartbeat"
+    Children:
+    - Name: Mode
+      Id: g=6e19e0fb722f4ce3bd20def4c250f0c8
+      Type: BaseVariableType
+      DataType: DynamicLinkMode
+      Value: 2
+- Name: HMI_HbEnable
+  Id: g=38b628f6bd85491fa5b901522aa0ec51
+  Type: BaseDataVariableType
+  DataType: Boolean
+  Value: true
+  Children:
+  - Name: DynamicLink
+    Id: g=7ac12ec324944be7b8fa0c68477f8b8e
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_HbEnable"
+    Children:
+    - Name: Mode
+      Id: g=9fef473debf746d897ce84a1392775d4
+      Type: BaseVariableType
+      DataType: DynamicLinkMode
+      Value: 2
+- Name: HMI_CommLost
+  Id: g=3040c28416444e9db5b399fe73fef289
+  Type: BaseDataVariableType
+  DataType: Boolean
+  Children:
+  - Name: DynamicLink
+    Id: g=eae2381a38ad49b28bb0a12a4e896d8f
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_CommLost"
+- Name: HMI_ZSoftMin
+  Id: g=fcfba9e44af34c579b2d99892ceea2dc
+  Type: BaseDataVariableType
+  DataType: Float
+  Value: -35.0
+  Children:
+  - Name: DynamicLink
+    Id: g=1c58ba79b7e349788c26cb9b0a3683d8
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_ZSoftMin"
+    Children:
+    - Name: Mode
+      Id: g=e2f78e5885cb42bcbbe88c908816ac88
+      Type: BaseVariableType
+      DataType: DynamicLinkMode
+      Value: 2
+- Name: HMI_ZSoftMax
+  Id: g=8b7abf04d6d04a249e97dbaeef52aa02
+  Type: BaseDataVariableType
+  DataType: Float
+  Value: 25.0
+  Children:
+  - Name: DynamicLink
+    Id: g=11976f526e4c4513b79764166f3d47d5
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_ZSoftMax"
+    Children:
+    - Name: Mode
+      Id: g=fa12a4e8f22a4d1589a99596410746b4
+      Type: BaseVariableType
+      DataType: DynamicLinkMode
+      Value: 2
+- Name: HMI_ZSoftLimitHit
+  Id: g=3bf6e0fa9f4842df9db656773b7897af
+  Type: BaseDataVariableType
+  DataType: Boolean
+  Children:
+  - Name: DynamicLink
+    Id: g=584ee02cb5884135b6b098e10ca3a43f
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_ZSoftLimitHit"
+- Name: HMI_BedLvlEnable
+  Id: g=8d3362316ffc48f7ae6d85816ae672fa
+  Type: BaseDataVariableType
+  DataType: Boolean
+  Children:
+  - Name: DynamicLink
+    Id: g=1726726415074ad4b1ee6bdc761ed24a
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_BedLvlEnable"
+    Children:
+    - Name: Mode
+      Id: g=04523f516bb445999fad0bd24b22032e
+      Type: BaseVariableType
+      DataType: DynamicLinkMode
+      Value: 2
+- Name: HMI_BedSlopeX
+  Id: g=10bc5354de7947a796451036d77091b2
+  Type: BaseDataVariableType
+  DataType: Float
+  Children:
+  - Name: DynamicLink
+    Id: g=45b6d6544e0e4b18ba37b46a8b9be7fd
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_BedSlopeX"
+    Children:
+    - Name: Mode
+      Id: g=e1bae08dc87b4e3eb7507b4094c4fa2d
+      Type: BaseVariableType
+      DataType: DynamicLinkMode
+      Value: 2
+- Name: HMI_BedSlopeY
+  Id: g=8f26e9b31a2b4da1b9a9dc406ce69def
+  Type: BaseDataVariableType
+  DataType: Float
+  Children:
+  - Name: DynamicLink
+    Id: g=bc683ed8de374ff7bcd68cde76cb3fc6
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_BedSlopeY"
+    Children:
+    - Name: Mode
+      Id: g=04dd6d4e91974ff7b306442580e5ee30
+      Type: BaseVariableType
+      DataType: DynamicLinkMode
+      Value: 2
+- Name: HMI_Hold
+  Id: g=1fec3bc9984f45f0ac6acfacc00a8d1e
+  Type: BaseDataVariableType
+  DataType: Boolean
+  Children:
+  - Name: DynamicLink
+    Id: g=cbf05e7e208e4558bd71905d846e3b4d
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_Hold"
+    Children:
+    - Name: Mode
+      Id: g=4fd079a04fbe4f779cba7cf6b52c27c4
+      Type: BaseVariableType
+      DataType: DynamicLinkMode
+      Value: 2
+- Name: HMI_SingleStep
+  Id: g=a8963fed633c4a16ae425c32af0bdff2
+  Type: BaseDataVariableType
+  DataType: Boolean
+  Children:
+  - Name: DynamicLink
+    Id: g=f7882b907598492dad2ca3799c3347ce
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_SingleStep"
+    Children:
+    - Name: Mode
+      Id: g=d759f6bf307e49bda09b6709bb6d7628
+      Type: BaseVariableType
+      DataType: DynamicLinkMode
+      Value: 2
+- Name: HMI_DryRun
+  Id: g=5b92fc9b688f45238dd8622566d4b5f3
+  Type: BaseDataVariableType
+  DataType: Boolean
+  Children:
+  - Name: DynamicLink
+    Id: g=2ec68194d9134a84bf04175de55ff690
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_DryRun"
+    Children:
+    - Name: Mode
+      Id: g=039dcd964eda42c18f9e6513d7c5e58c
+      Type: BaseVariableType
+      DataType: DynamicLinkMode
+      Value: 2
+- Name: HMI_SpeedOverride
+  Id: g=46057f50dc024f9eb84b862f39cf9535
+  Type: BaseDataVariableType
+  DataType: Int32
+  Value: 100
+  Children:
+  - Name: DynamicLink
+    Id: g=932bb24ce0844abab1819254a10bf7a5
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_SpeedOverride"
+    Children:
+    - Name: Mode
+      Id: g=c35182d8b19b4123889283b6b551f7dd
+      Type: BaseVariableType
+      DataType: DynamicLinkMode
+      Value: 2
+- Name: HMI_DynSeq
+  Id: g=8837a76af9994967a44f35f2b450f43e
+  Type: BaseDataVariableType
+  DataType: Int32
+  Children:
+  - Name: DynamicLink
+    Id: g=2414418722a14f459156f297b2b0e75e
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_DynSeq"
+    Children:
+    - Name: Mode
+      Id: g=3f021814cd9f488a90e750d5079f9156
+      Type: BaseVariableType
+      DataType: DynamicLinkMode
+      Value: 2
+- Name: HMI_DynCrc
+  Id: g=8e1e6207756a4830ab76c02986a42a59
+  Type: BaseDataVariableType
+  DataType: Int32
+  Children:
+  - Name: DynamicLink
+    Id: g=0520fd4cb52445a9af3c9ef68f8b301c
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_DynCrc"
+    Children:
+    - Name: Mode
+      Id: g=60a12c950d264994add5640d4899c003
+      Type: BaseVariableType
+      DataType: DynamicLinkMode
+      Value: 2
+- Name: HMI_DynIsLast
+  Id: g=a4891449de9749e5ab7e2028956eeb1a
+  Type: BaseDataVariableType
+  DataType: Boolean
+  Value: true
+  Children:
+  - Name: DynamicLink
+    Id: g=d5840d70be724283a8ce9393bb521606
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_DynIsLast"
+    Children:
+    - Name: Mode
+      Id: g=ba31f07173ed46dfb34ab80dd958e78e
+      Type: BaseVariableType
+      DataType: DynamicLinkMode
+      Value: 2
+- Name: HMI_DynAckSeq
+  Id: g=f0beacba6ca94a538d7f536f11f6a97f
+  Type: BaseDataVariableType
+  DataType: Int32
+  Children:
+  - Name: DynamicLink
+    Id: g=e63993ed547a4eba896716e41fca1cb0
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_DynAckSeq"
+- Name: HMI_DynErr
+  Id: g=ddd53ddc44834df0a00bc44792dc30af
+  Type: BaseDataVariableType
+  DataType: Boolean
+  Children:
+  - Name: DynamicLink
+    Id: g=9b100e8af2c64c089ab04bb0bf1d079e
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/HMI_DynErr"
+- Name: Pos1
+  Id: g=9afa2328bd594cc09bae1fb54406555f
+  Type: BaseDataVariableType
+  DataType: Float
+  Value: 27.0
+  Children:
+  - Name: DynamicLink
+    Id: g=d3446632a7684811adacb2555511e58c
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/Pos1"
+- Name: Pos2
+  Id: g=f126d7fc47eb422e9f194e3e63c05fd2
+  Type: BaseDataVariableType
+  DataType: Float
+  Value: 40.0
+  Children:
+  - Name: DynamicLink
+    Id: g=73074ce75b284e32a16f95f75b1802f7
+    Type: DynamicLink
+    DataType: NodePath
+    Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/Pos2"
+- Name: Pos3
+  Id: g=2de4f27f444f4aefacd7247b49f8ad97
+  Type: BaseDataVariableType
+  DataType: Float
+  Value: -18.0
+  Children:
+  - Name: DynamicLink
+    Id: g=a54a614512934b8fbed8df4f5bc96c28
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/Pos3"
 - Name: speed1
-  Id: g=1856fd70ec4240cb9ee945dfc004d7cc
+  Id: g=1fdfc359c9e24191ba107e201e413dbf
   Type: BaseDataVariableType
   DataType: Float
   Value: 10.0
   Children:
   - Name: DynamicLink
+    Id: g=316112bf7b6f499ab54cf5f67ab977cc
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/speed1"
 - Name: speed2
-  Id: g=ad6a1bacb0524236bc05db08073f341b
+  Id: g=4f1c91dad69149b99b4e6f1d045057bd
   Type: BaseDataVariableType
   DataType: Float
   Value: 20.0
   Children:
   - Name: DynamicLink
+    Id: g=3f5a70d371b04dee9aa30c42aa2646f2
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/speed2"
 - Name: Status1
-  Id: g=2c03327b199d4dab8b0d210dfdd1a3a9
+  Id: g=f304fa3059134159abbe02b50cb16ab6
   Type: BaseDataVariableType
   DataType: Boolean
   Value: true
   Children:
   - Name: DynamicLink
+    Id: g=57e967279d6647e9a5bc8660734956a9
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/Status1"
 - Name: Status2
-  Id: g=f1a50a896d614a599fcb823ad110b56b
+  Id: g=d5bc310920114113b64c1d3b79748665
   Type: BaseDataVariableType
   DataType: Boolean
   Value: true
   Children:
   - Name: DynamicLink
+    Id: g=1304d8694f0f4cca955b29a68e1684e1
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/Status2"
 - Name: Status3
-  Id: g=afa704927af243d6a8a407e0f916ca66
+  Id: g=4394f30b27264e069ef9bed7e7e1ed7a
   Type: BaseDataVariableType
   DataType: Boolean
   Value: true
   Children:
   - Name: DynamicLink
+    Id: g=eedeeedb111c4b55bf18b4b8a6831283
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/Status3"
 - Name: Done1
-  Id: g=8853f8c2f795475086dd226b9ed0a771
+  Id: g=8d76bb07ebcb4caeb3c220a01091c6ff
   Type: BaseDataVariableType
   DataType: Boolean
   Value: true
   Children:
   - Name: DynamicLink
+    Id: g=0b674bd95d3542d4bad8cca9c269c8e0
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/Done1"
 - Name: Done2
-  Id: g=3882bd2cebbc4c8e93fc9e114bdb615c
+  Id: g=906ad206c9a7400e8230f98ad22a2a17
   Type: BaseDataVariableType
   DataType: Boolean
   Value: true
   Children:
   - Name: DynamicLink
+    Id: g=913367dd490f42b2aa0236bf737d3df3
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/Done2"
 - Name: Done3
-  Id: g=4f73ef624d15410da1b7ed3c8a107e7e
+  Id: g=152ae86fa9f94f9499a3b7cb30b03a4e
   Type: BaseDataVariableType
   DataType: Boolean
   Value: true
   Children:
   - Name: DynamicLink
+    Id: g=c682378a888049f1b8343ecd75a49bf3
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/Done3"
 - Name: Start_0
-  Id: g=c0c7a7e9d369464c87e05448bd8868c4
+  Id: g=6c1a492d972c4d39a598a94448386779
   Type: BaseDataVariableType
   DataType: Boolean
   Children:
   - Name: DynamicLink
+    Id: g=1209a4018dbf4cdea0d9f725b5ee243e
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/Start_0"
     Children:
     - Name: Mode
+      Id: g=2e89a78c604b458cb93fab3f2f6e85e7
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: Next_0
-  Id: g=b8fff110b4264ec38a2c555e25346a2b
+  Id: g=9c7684d9ddd14052b1de9b381c361c56
   Type: BaseDataVariableType
   DataType: Boolean
   Children:
   - Name: DynamicLink
+    Id: g=c4baff5645ae4f74a9ce0d5e3a1eb0f6
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/Next_0"
 - Name: Stop
-  Id: g=d4b112302ea045d0a36752ebdc4d3f39
+  Id: g=abbcd7fc81524a4e8a8cbe0df8f5572c
   Type: BaseDataVariableType
   DataType: Boolean
   Children:
   - Name: DynamicLink
+    Id: g=8a95a2bfb03f42e289a82e2764f96bee
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/Stop"
 - Name: A1
-  Id: g=a29fe3a6034a4475a3c4da19196da01e
+  Id: g=c646e0ec582f4ff88862af2c90c93cc8
   Type: BaseDataVariableType
   DataType: Boolean
   Children:
   - Name: DynamicLink
+    Id: g=fcefd4cd8ad041dfa18d5095b94db15a
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/A1"
     Children:
     - Name: Mode
+      Id: g=fd9f59741d7e4d9e9a57e85ebc54e821
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: A2
-  Id: g=e7c2c2561b5445a3b69e43a708f26b98
+  Id: g=003ebf227bb44c1cb23fe0ef3eab196d
   Type: BaseDataVariableType
   DataType: Boolean
   Children:
   - Name: DynamicLink
+    Id: g=00a446e6bb714c1ba8f4d54f25c877ce
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/A2"
     Children:
     - Name: Mode
+      Id: g=8951c8b8a4ae44bc88db1d152708c10b
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: dis1
-  Id: g=42762b90659b4bd8842bf7bccf1ccf5d
+  Id: g=48f717575f1948769d13d22e5ce5859a
   Type: BaseDataVariableType
   DataType: Float
   Value: 5.0
   Children:
   - Name: DynamicLink
+    Id: g=b9e31682726d4248affaf71d51639583
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/dis1"
     Children:
     - Name: Mode
+      Id: g=0ac08605bf0e4fe781d3724bed8541c8
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: dis2
-  Id: g=454db3a2ebf94afda7191c50ad066c75
+  Id: g=b099ec3b1dee432783bb477dc3a1aa2a
   Type: BaseDataVariableType
   DataType: Float
   Value: 5.0
   Children:
   - Name: DynamicLink
+    Id: g=7da660d525f14a479cace3c72e369e56
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/dis2"
     Children:
     - Name: Mode
+      Id: g=6021f8e6644b4a19b7fe905052d687bf
       Type: BaseVariableType
       DataType: DynamicLinkMode
       Value: 2
 - Name: DI_19
-  Id: g=a23351dda6da46c3a94db37c6ca9202d
+  Id: g=dc15dc990cf34a869afee4a28628a13d
   Type: BaseDataVariableType
   DataType: Boolean
   Children:
   - Name: DynamicLink
+    Id: g=e9ee94a78cd3416fb683f7c2ac182607
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/_IO_EM_DI_19"
 - Name: DI_20
-  Id: g=bb0d00e516504169a9cb60a108ff06af
+  Id: g=acc1cd8ecfdb43cc8e657d0f7feff507
   Type: BaseDataVariableType
   DataType: Boolean
   Children:
   - Name: DynamicLink
+    Id: g=1dd113d5f3ab4464b2de94b693daf32d
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/_IO_EM_DI_20"
 - Name: DI_21
-  Id: g=2fd8f64fdab04ac1a9dc4e519c9f9a91
+  Id: g=804976d2028645f5821c0703ffb57c23
   Type: BaseDataVariableType
   DataType: Boolean
   Children:
   - Name: DynamicLink
+    Id: g=769b3c7789854fa5aa8bfbadabb7789a
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/_IO_EM_DI_21"
 - Name: DI_22
-  Id: g=e7452de885ed4d169afdee7d428a24f5
+  Id: g=e91d1da4a844445d8233ea4b5f18a5b6
   Type: BaseDataVariableType
   DataType: Boolean
   Children:
   - Name: DynamicLink
+    Id: g=0659b95728b64d7999da8c71f48354af
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/_IO_EM_DI_22"
 - Name: DI_23
-  Id: g=d38812d8d25f44ff9bd9778f6d9a7924
+  Id: g=3d1347e29c074048a1c917ce781c7d29
   Type: BaseDataVariableType
   DataType: Boolean
   Value: true
   Children:
   - Name: DynamicLink
+    Id: g=618067fe7f5e4b4190223dad6390cf66
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/_IO_EM_DI_23"
 - Name: DI_24
-  Id: g=24fe5b359b9e48208a1cffea89ff04f6
+  Id: g=593b33ab539d47dcbdaba4210509d807
   Type: BaseDataVariableType
   DataType: Boolean
   Children:
   - Name: DynamicLink
+    Id: g=6adc71e8213b4f0281a20c090aba7163
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/_IO_EM_DI_24"
 - Name: DI_25
-  Id: g=fce5a9ec7b3a48e892740db5bc871cff
+  Id: g=2e2f5a3b05734428bd655ecbcebacb23
   Type: BaseDataVariableType
   DataType: Boolean
   Children:
   - Name: DynamicLink
+    Id: g=ff4b251906b24fb18a1aa61c8b716549
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/_IO_EM_DI_25"
 - Name: DI_26
-  Id: g=4e4fa570d6c2424a9d355a676e067e7d
+  Id: g=e5b193e01e34471285980e2eb888dd82
   Type: BaseDataVariableType
   DataType: Boolean
   Value: true
   Children:
   - Name: DynamicLink
+    Id: g=cede243f46e74bb3a5b39f7020c238b5
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/_IO_EM_DI_26"
 - Name: DI_27
-  Id: g=9522d7f092d3498f8372e3b196dd1a7e
+  Id: g=823a2dba788048048966d50f5324a771
   Type: BaseDataVariableType
   DataType: Boolean
   Value: true
   Children:
   - Name: DynamicLink
+    Id: g=78027550d0d840d9bc18fddd75bda16a
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/_IO_EM_DI_27"
 - Name: DO_18
-  Id: g=9cf9eb7960304566a8b5ef9d53ebce48
+  Id: g=df1caf3a375247fda1bbac6ede14acf1
   Type: BaseDataVariableType
   DataType: Boolean
   Value: true
   Children:
   - Name: DynamicLink
+    Id: g=532a13088537481997ec1551334891b2
     Type: DynamicLink
     DataType: NodePath
     Value: "../../../CommDrivers/MicroControllerDriver/Micro850/Tags/_IO_EM_DO_18"
