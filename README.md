@@ -1,108 +1,146 @@
-# Micro850 三轴自动写字机 · Optix HMI、3D 数字孪生与 AI/RAG 智能工控系统
+<div align="center">
 
-面向 **Rockwell Micro850 PLC** 与 **FactoryTalk Optix 1.4** 的一体化智能桌面写字系统，集成了三轴点位运动控制、Z 轴四键示教标定、100% 离线 Blender + Three.js 3D 数字孪生、自然语言大模型流式路径规划与内嵌式轻量化多模态 RAG 运维问答助手。
+<img src="hmi/assets/previews/writing_machine_blender_render.png" alt="Micro850 3-Axis Writing Machine" width="760" />
 
-> **目标读者**：工业自动化 / PLC 组态工程师、罗克韦尔 Micro850 + Optix 学习者与智能制造课程设计开发者。
+# Micro850-Optix-3D-AI-WritingMachine
+
+**面向 Rockwell Micro850 PLC 与 FactoryTalk Optix 1.4 的全栈智能三轴写字机系统**  
+<sub>三轴点位运动控制 · Model-First 七屏组态 · 100% 离线 3D 数字孪生 · 流式 AI 书写 · 内嵌多模态 RAG · AutoCAD 电气原理图</sub>
+
+<p>
+  <img src="https://img.shields.io/badge/PLC-Rockwell%20Micro850-C41E3A?style=flat-square" alt="Micro850" />
+  <img src="https://img.shields.io/badge/HMI-FactoryTalk%20Optix%201.4-005596?style=flat-square" alt="Optix 1.4" />
+  <img src="https://img.shields.io/badge/Runtime-.NET%206%20%7C%20C%23-512BD4?style=flat-square" alt=".NET 6" />
+  <img src="https://img.shields.io/badge/3D%20Twin-Three.js%20%2B%20Blender-049EF4?style=flat-square" alt="Three.js" />
+  <img src="https://img.shields.io/badge/Protocol-EtherNet%2FIP%20CIP%20%7C%20OPC%20UA-0F766E?style=flat-square" alt="CIP & OPC UA" />
+  <img src="https://img.shields.io/badge/ECAD-AutoCAD%205--Sheet-D97706?style=flat-square" alt="AutoCAD" />
+</p>
+
+[核心技术](#核心技术) · [系统架构](#系统架构) · [界面与图纸效果](#界面与图纸效果) · [技术栈与协议](#技术栈与协议) · [快速运行](#快速运行)
+
+</div>
 
 ---
 
-## 核心功能一览
+## 核心技术
 
-### 1. Micro850 PLC 三轴运动控制与工程安全底座（`plc/`）
-- **双写字作业零冲突共存（ADR-0001）**：保留原有梯形图 `Main` / `Action` 与「中」字流程（`DI-22`）零改动，全部 V5 升级收敛于 [`Draw_HNUST.st`](plc/st/Draw_HNUST.st)。
-- **实测反馈与故障诊断（ADR-0009）**：直接调用 `MC_ReadActualPosition` 与 `MC_ReadAxisError`（`AxisIn := Axis1~3`）输出三轴实测位置（`HMI_ActPos1~3`）与轴错误码（`HMI_ErrID1~3`），消除真机 3D 孪生仅读指令目标导致的“瞬移”。
-- **CNC 生产级运行控制与安全保护**：支持**作业暂停/断点续写**（`State 60 HOLD`）、**单步模式**、**空跑验证**、**进给速度倍率**（`25%–200%`）、**双态自适应通信心跳看门狗**（`1500ms` 超时自动复位点动位防卡键撞机）、**Z 轴点动软件行程硬钳位**（`[-35, +25] mm`），以及兼容原有两点示教的**三点平面调平**（$Z_{\text{down}}(x,y)=z_0+ax+by$，`±2.5 mm` 安全限幅）。
-- **混合双模式动态轨迹通道（ADR-0007 / ADR-0009）**：≤100 点保持单包原子下发（断网可自主跑完）；>100 点（最高 1,200 点）按抬笔安全边界自动分片复用同一套 `HMI_Dyn*[1..100]` 数组，经 `Seq / Checksum / Ack / IsLastBatch` 原子握手续传。
-
-### 2. FactoryTalk Optix 1.4 七屏浅色工业组态与原生底座（`hmi/`）
-采用 **Model-First** 架构与模块化设计时脚本（[`GenerateHMI.cs`](hmi/project/WriteMatches/ProjectFiles/NetSolution/GenerateHMI.cs)、[`HmiScreensV5.cs`](hmi/project/WriteMatches/ProjectFiles/NetSolution/HmiScreensV5.cs)、[`OptixIndustrialStack.cs`](hmi/project/WriteMatches/ProjectFiles/NetSolution/OptixIndustrialStack.cs)），一键生成 `1024 × 600` 七屏浅色工业界面、**87 个 Micro850 CIP 标签**（59 个 `HMI_*`）与 Optix 原生工业底座（8 条 `DigitalAlarm`、`SQLiteStore`、`RecipeSchema`、`DataLogger`、`OPCUAServer :4840`、三级 RBAC 与 `zh-CN / en-US` 词典）：
-
-| 页面 | 功能定位 |
+| 模块 | 核心能力与工程指标 |
 |---|---|
-| **01 主监控与作业** | XY 实测轨迹监视、`"HNUST"` / `"中"` 字双控触发、原生**空跑 / 单步 / 速度倍率**与顶部**暂停 HOLD / 软中止 STOP** |
-| **02 Z 轴示教标定** | Z 轴丝杆剖面可视化、四键对刀与原生**三点平面调平**（记录 3 点自动拟合平面斜率、开关与清零） |
-| **03 参数与 I/O 诊断** | 字形尺寸/延时/**Z 轴软限位**在线调参、三轴实测位置与真实 **`ErrorID`**、看门狗状态与 `DI-19~27` / `DO-18` 监视 |
-| **04 3D 数字孪生** | 离线 Three.js + Blender 5.3 十字滑台 **SSE 实时推流**、3D 安全包络盒、待下发**幽灵轨迹预演**、偏差显示与 2,000 帧时间轴回放 |
-| **05 AI 智能书写** | Codex 流式**多轮微调** + 3,755 汉字笔顺库 + 竖排排版 + **触摸手写签名板** + **`.svg`/`.gcode` 导入** + 2D 变换 + 任务队列 + 右侧原生两阶段确认下发 |
-| **06 RAG 助手** | 内嵌 .NET 6 多模态 RAG（BM25 + 中英文分词 + 工控同义词扩展 + 可选 Embedding RRF）、多轮追问、图片识图、英文文本型 `.pdf`/`.md`/`.txt`/`.csv` 热上传、受控只读切屏卡片与报警联动诊断 |
-| **07 运维中心** | 实时/历史 8 规则报警（一键「🔍 问 RAG」）、工艺配方、SQLite 作业历史与笔芯耗材里程/真实 OEE、操作审计日志、三级 RBAC（PIN 提权）、OPC UA 状态与 F5 故障注入演练 |
-
-#### 七屏界面预览（1024 × 600 浅色工业组态）
-
-| 01 主监控与作业 | 02 Z 轴示教标定 |
-| :---: | :---: |
-| ![01 主监控与作业](hmi/assets/previews/01_main_light.png) | ![02 Z 轴示教标定](hmi/assets/previews/02_z_cal_light.png) |
-| **03 参数与 I/O 诊断** | **04 3D 数字孪生** |
-| ![03 参数与 I/O 诊断](hmi/assets/previews/03_params_io_light.png) | ![04 3D 数字孪生](hmi/assets/previews/04_digital_twin_light.png) |
-| **05 AI 智能书写** | **06 RAG 工业知识库** |
-| ![05 AI 智能书写](hmi/assets/previews/05_ai_writer_light.png) | ![06 RAG 工业知识库](hmi/assets/previews/06_rag_chat_light.png) |
-| **07 运维中心（V5.0 新增 7-Tab 视图）** | — |
-| ![07 运维中心](hmi/assets/previews/07_ops_center_light.png) | *注：01–06 预览图待下次连接 Figma `课程设计` 后统一刷新为 7-Tab 底栏* |
-
-### 3. 工业安全与隐私边界（ADR-0006 / 0007 / 0012）
-- **两阶段确认下发 & Web 受控窄写白名单（ADR-0012）**：AI 轨迹下发、点动、标定与软中止严格保留给 **Optix 原生控件**；`07 运维中心` 对暂停/空跑/单步/配方参数/故障演练的 Web 写入全部经过 `WebWriteAllowlist` + RBAC 角色 + 设备健康状态三重闸门，并由 `verify.ps1` 静态守卫（禁止 `HandleRequestAsync` 直接调用 `WritePlcVar`），每次放行与拒绝均写入审计日志。
-- **100% 离线优先 & 密钥防泄露**：Three.js `0.160.0`、3,755 常用汉字标准笔顺库、离线多模态知识库索引与 8 张工程图全部本地离线部署；大模型 API Key 通过 **Windows DPAPI** 加密保存于 `.gitignore` 忽略的 `llm_config.json` 中，HTTP 静态文件服务对 `llm_config.json` 与 `*.sqlite` 返回 `403 Forbidden`，所有 POST 请求执行同源 `Origin` 校验。
+| **Micro850 运动控制** | 3 POU 零冲突架构（既有 `Main` / `Action` 零修改），`MC_ReadActualPosition` + `MC_ReadAxisError` 实测反馈、斜线速度比插补、Z 轴四键示教与三点平面调平（±2.5 mm 限幅） |
+| **CNC 运行与安全保护** | 作业暂停/断点续写（`State 60`）、单步模式、空跑验证、25%–200% 进给倍率、1500 ms 双态通信心跳看门狗、Z 轴软件行程钳位（`[-35, +25] mm`） |
+| **混合双模式轨迹通道** | ≤100 节点单包原子下发；>100 节点（最高 1,200 点）按抬笔边界自动分片，经 `Seq / Checksum / Ack / IsLastBatch` 原子握手续传 |
+| **Optix 1.4 工业底座** | `GenerateHMI.cs` 代码化生成 7 屏 `1024×600` 组态、87 个 CIP 标签（59 个 `HMI_*`）、8 条 `DigitalAlarm`、SQLite 历史/审计、Recipe、OPC UA `:4840` 与三级 RBAC |
+| **离线 3D 数字孪生** | 本地托管 Three.js `0.160.0` + Blender 5.3 十字滑台（`1m = 1000mm`），SSE 实时推流、3D 安全包络盒、幽灵轨迹预演、三角面片墨迹渲染与 2,000 帧回放 |
+| **AI 智能书写引擎** | LLM 流式多轮规划 + 3,755 汉字离线标准笔顺库 + 触摸手写签名板 + `.svg`/`.gcode` 导入 + Douglas-Peucker 抽稀 + 两阶段原生确认下发 |
+| **多模态 RAG 运维助手** | 零外部数据库 .NET 6 混合检索（BM25 + RRF + 同义词扩展）、163 离线切片 + 8 张工程图卡、英文 PDF/MD 热上传、Live PLC 快照注入与报警一键联动 |
+| **安全闸门与自动化守卫** | `ADR-0012` Web 窄写三重闸门（白名单 + RBAC PIN + 状态守卫）、DPAPI 密钥加密、同源 `Origin` 校验、`verify.ps1` 全量静态与 0 警告编译校验 |
 
 ---
 
-## 仓库目录结构
+## 系统架构
 
-```text
-├── plc/
-│   ├── st/Draw_HNUST.st                      # Micro850 ST 主引擎（HNUST + Z 轴示教 + 100 点动态轨迹通道）
-│   └── vars/                                 # CCW LocalVars / Optix GlobalVars / CCW Version=2 导入表
-├── hmi/
-│   ├── assets/                               # SVG 底图、Blender 工程 (.blend)、主 .glb 模型与界面预览图
-│   └── project/WriteMatches/                 # FactoryTalk Optix 1.4 工程
-│       ├── Nodes/                            # Model / UI / CommDrivers / NetLogic YAML 定义
-│       └── ProjectFiles/
-│           ├── NetSolution/                  # GenerateHMI.cs / DigitalTwinServer.cs / AiWriterEngine.cs / RagKnowledgeEngine.cs
-│           └── web/                          # 离线 Three.js 3D 孪生、Codex 风格 AI 书写与多模态 RAG 前端及离线索引
-├── tools/
-│   ├── verify.ps1                            # 自动化守卫：PLC/CSV/Optix 87 标签契约、GLB/SVG 一致性与 C# 0 警告编译
-│   ├── build_writing_machine_glb.py          # 符合运动件层级契约的默认 .glb 模型生成器
-│   ├── build_stroke_library.py               # MakeMeAHanzi GB2312 一级 3,755 汉字标准笔顺库构建脚本
-│   └── build_rag_index.py                    # 离线多模态 RAG 索引与工程图谱打包脚本
-├── docs/                                     # 架构决策记录 (ADR-0001~0012)、操作指南与 Optix 1.4 踩坑参考
-└── GLOSSARY.md                               # 领域统一术语表
+```mermaid
+flowchart TB
+    subgraph L5["L5 · 离线 Web 智能应用层 (Qt WebEngine · 127.0.0.1:8765)"]
+        W1["04 3D 数字孪生<br/>Three.js + SSE + 2000帧回放"]
+        W2["05 AI 智能书写<br/>LLM流式 + 3755字库 + 签名/SVG"]
+        W3["06 多模态 RAG<br/>163切片 BM25+RRF + Live快照"]
+        W4["07 运维中心 Web<br/>OEE/耗材/审计 + ADR-0012闸门"]
+    end
+
+    subgraph L4["L4 · FactoryTalk Optix 1.4 原生工业底座 (.NET 6)"]
+        N1["01–03 原生组态 (1024×600)<br/>Hold / 单步 / 空跑 / 三点调平"]
+        N2["原生工业套件<br/>8 Alarm · SQLite · Recipe · OPC UA · RBAC"]
+        N3["两阶段确认下发 & DPAPI 密钥加密"]
+    end
+
+    L3["L3 · EtherNet/IP (CIP) 实时总线 — 87 Tags (59 HMI_*) · 1200点分片握手"]
+
+    subgraph L2["L2 · Rockwell Micro850 (2080-LC50-48QBB)"]
+        P1["Main (LD) · 底层轴控 (零修改)"]
+        P2["Action (LD) · 原“中”字 (零修改)"]
+        P3["Draw_HNUST (ST) · 实测反馈/看门狗/分片"]
+    end
+
+    L1["L1 · 电气硬件与执行机构 (5页 AutoCAD 原理图 · AC220V→DC24V · 急停 · 3×PTO · 4mm丝杆滑台)"]
+
+    L5 <--> L4
+    L4 <--> L3
+    L3 <--> L2
+    L2 <--> L1
 ```
 
 ---
 
-## 快速开始与验证
+## 界面与图纸效果
 
-### 环境前提
-- **PLC**：Rockwell Connected Components Workbench (CCW) v12+，目标硬件 Micro850（如 `2080-LC50-48QBB`，支持 PTO 轴控）。
-- **HMI**：FactoryTalk Optix Studio `1.4.0.938`（内置 .NET 6 SDK）。
-- **可选工具**：Python 3.11+（重新构建字库/RAG 索引或默认 `.glb`）、Blender 3.6+（编辑 `hmi/assets/writing_machine.blend`）。
+### 七屏 Optix 1.4 浅色工业组态（1024 × 600）
 
-### 在 Optix Studio 中预览（F5 离线即可体验全链路）
-1. 使用 FactoryTalk Optix Studio 打开 [`hmi/project/WriteMatches/WriteMatches.optix`](hmi/project/WriteMatches/WriteMatches.optix)。
-2. 在左侧项目树右键 `NetLogic / GenerateHMI` 依次执行：
-   - **`BuildLightHMI`**（生成全部 7 屏画面、原生工业底座与 `Model/PLC_Interface`）
-   - **`SetupOfflineMicro850AndBind`**（创建离线 Micro850 CIP 驱动并完成 87/87 标签绑定）
-3. 按 **`F5`** 启动 Emulator：
-   - 在 `04 3D 数字孪生` 中可体验离线演示或与真机同步；
-   - 在 `05 AI 智能书写` 中可直接用自然语言测试离线标准笔顺规划（或点击「⚙ 模型配置」填入 DeepSeek / 通义千问 / OpenAI 兼容端点 / 本地 Ollama），审阅 2D/3D 虚拟试写后点击右侧原生按钮下发；
-   - 在 `06 RAG 助手` 中可直接提问设备操作与故障排查、上传/粘贴图片或热导入自定义 `.md/.txt/.csv` 文档。
+| 01 主监控与作业 | 02 Z 轴示教与三点调平 | 03 参数与 I/O 诊断 |
+| :---: | :---: | :---: |
+| ![01 主监控与作业](hmi/assets/previews/01_main_light.png) | ![02 Z 轴示教标定](hmi/assets/previews/02_z_cal_light.png) | ![03 参数与 I/O 诊断](hmi/assets/previews/03_params_io_light.png) |
+| **04 3D 数字孪生** | **05 AI 智能书写** | **06 RAG 工业助手** |
+| ![04 3D 数字孪生](hmi/assets/previews/04_digital_twin_light.png) | ![05 AI 智能书写](hmi/assets/previews/05_ai_writer_light.png) | ![06 RAG 工业知识库](hmi/assets/previews/06_rag_chat_light.png) |
 
-### 自动化校验与离线索引重建
+<div align="center">
+
+**07 运维中心（报警联动 RAG · 配方 · SQLite OEE/耗材 · 审计日志 · RBAC）**
+
+<img src="hmi/assets/previews/07_ops_center_light.png" alt="07 运维中心" width="520" />
+
+</div>
+
+### 五页 AutoCAD 电气原理图（`docs/electrical/`）
+
+| 01 封面与 IEC 图例 | 02 主电源与急停安全回路 | 03 Micro850 I/O 与预留限位 |
+| :---: | :---: | :---: |
+| ![01 封面图例](docs/electrical/previews/01_Cover_Legend.png) | ![02 主电源与急停](docs/electrical/previews/02_Power_Safety.png) | ![03 PLC I/O](docs/electrical/previews/03_PLC_IO.png) |
+| **04 三轴 PTO 与步进驱动** | **05 网络拓扑与端子 BOM** | |
+| ![04 三轴 PTO](docs/electrical/previews/04_Motion_PTO_Axes.png) | ![05 网络与 BOM](docs/electrical/previews/05_Network_Terminal_BOM.png) | |
+
+---
+
+## 技术栈与协议
+
+| 层次 | 技术选型与协议 |
+|---|---|
+| **PLC / 运动控制** | Rockwell Micro850 (`2080-LC50-48QBB`), CCW v12+ (ST / LD), 三轴高速 PTO (`PUL/DIR`) |
+| **HMI / 后端引擎** | FactoryTalk Optix `1.4.0.938`, .NET 6 C#, `HttpListener` SSE, Windows DPAPI (`crypt32.dll`) |
+| **通信与数据持久化** | EtherNet/IP (CIP), OPC UA Server (`:4840`), Optix `SQLiteStore` |
+| **3D / 前端交互** | Blender 5.3 (`.glb`), Three.js `0.160.0`, HTML5 Canvas 手写板, `.svg` / `.gcode` 解析 |
+| **AI / RAG 生态** | OpenAI 兼容接口 (DeepSeek / Qwen / Ollama 等), 3,755 汉字笔顺库, BM25 + RRF 混合检索 |
+| **电气 CAD** | AutoCAD Electrical (`.dwg` / `.dxf` 5 页全套原理图) |
+
+---
+
+## 快速运行
+
+### 1. Optix Studio 离线全链路预览
+1. 使用 FactoryTalk Optix Studio `1.4.0.938` 打开 [`hmi/project/WriteMatches/WriteMatches.optix`](hmi/project/WriteMatches/WriteMatches.optix)。
+2. 右键 `NetLogic / GenerateHMI` 依次执行 `BuildLightHMI` → `SetupOfflineMicro850AndBind`。
+3. 按 `F5` 启动 Emulator。
+
+### 2. 自动化契约校验与资产构建
 ```powershell
-# 运行全量契约校验与 C# 0 警告编译（需本机安装 Optix 1.4 SDK）
+# 全量校验（87 CIP 标签、ADR-0012 安全守卫、JS 语法、GLB/SVG 一致性、C# 0 警告编译）
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify.ps1
 
-# 可选：重新构建离线多模态 RAG 索引（当更新文档或工程图时）
+# 可选：重建离线资源
 python tools/build_rag_index.py
-
-# 可选：重新生成默认十字滑台 .glb 模型
 python tools/build_writing_machine_glb.py
 ```
 
 ---
 
-## 参考文档
-- 领域术语表：[GLOSSARY.md](GLOSSARY.md)
-- 架构决策记录：[docs/adr/](docs/adr/)（`ADR-0001` ~ `ADR-0012`）
-- PLC 与 ST 逻辑指南：[docs/guides/Draw_HNUST_Guide.md](docs/guides/Draw_HNUST_Guide.md)、[docs/guides/PLC_Complete_Reference.md](docs/guides/PLC_Complete_Reference.md)
-- Optix CIP 绑定指南：[docs/guides/Optix_HMI_Binding_Guide.md](docs/guides/Optix_HMI_Binding_Guide.md)
-- Blender 3D 模型替换指南：[docs/guides/Digital_Twin_Blender_Guide.md](docs/guides/Digital_Twin_Blender_Guide.md)
+## 仓库结构与文档
+
+```text
+├── plc/            # Micro850 ST 源码 (Draw_HNUST.st) 与 CCW/Optix 变量导出表
+├── hmi/            # Optix 1.4 工程、C# NetLogic、离线 Three.js/AI/RAG 前端与预览图
+├── docs/
+│   ├── electrical/ # 5 页 AutoCAD 电气原理图 (.dwg / .dxf / previews)
+│   ├── adr/        # 12 篇架构决策记录 (ADR-0001 ~ ADR-0012)
+│   └── guides/     # PLC、CIP 绑定与 Blender 模型替换参考
+├── tools/          # verify.ps1 自动化守卫与离线索引/模型构建脚本
+└── GLOSSARY.md     # 领域术语表
+```
