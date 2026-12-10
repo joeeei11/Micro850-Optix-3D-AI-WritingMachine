@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="hmi/assets/previews/writing_machine_blender_render.png" alt="Micro850 3-Axis Writing Machine" width="760" />
+<img src="docs/assets/banner.jpg" alt="Micro850 三轴智能写字机" width="100%" />
 
 # Micro850-Optix-3D-AI-WritingMachine
 
@@ -39,36 +39,9 @@
 
 ## 系统架构
 
-```mermaid
-flowchart TB
-    subgraph L5["L5 · 离线 Web 智能应用层 (Qt WebEngine · 127.0.0.1:8765)"]
-        W1["04 3D 数字孪生<br/>Three.js + SSE + 2000帧回放"]
-        W2["05 AI 智能书写<br/>LLM流式 + 3755字库 + 签名/SVG"]
-        W3["06 多模态 RAG<br/>163切片 BM25+RRF + Live快照"]
-        W4["07 运维中心 Web<br/>OEE/耗材/审计 + ADR-0012闸门"]
-    end
-
-    subgraph L4["L4 · FactoryTalk Optix 1.4 原生工业底座 (.NET 6)"]
-        N1["01–03 原生组态 (1024×600)<br/>Hold / 单步 / 空跑 / 三点调平"]
-        N2["原生工业套件<br/>8 Alarm · SQLite · Recipe · OPC UA · RBAC"]
-        N3["两阶段确认下发 & DPAPI 密钥加密"]
-    end
-
-    L3["L3 · EtherNet/IP (CIP) 实时总线 — 87 Tags (59 HMI_*) · 1200点分片握手"]
-
-    subgraph L2["L2 · Rockwell Micro850 (2080-LC50-48QBB)"]
-        P1["Main (LD) · 底层轴控 (零修改)"]
-        P2["Action (LD) · 原“中”字 (零修改)"]
-        P3["Draw_HNUST (ST) · 实测反馈/看门狗/分片"]
-    end
-
-    L1["L1 · 电气硬件与执行机构 (5页 AutoCAD 原理图 · AC220V→DC24V · 急停 · 3×PTO · 4mm丝杆滑台)"]
-
-    L5 <--> L4
-    L4 <--> L3
-    L3 <--> L2
-    L2 <--> L1
-```
+<div align="center">
+  <img src="docs/assets/system_architecture.svg" alt="Micro850 × FactoryTalk Optix 1.4 五层全栈工控架构" width="100%" />
+</div>
 
 ---
 

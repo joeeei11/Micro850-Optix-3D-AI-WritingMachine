@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <!-- Subtle dot grid pattern -->
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#CBD5E1" opacity="0.55"/>
+    </pattern>
+
+    <!-- Soft card shadow -->
+    <filter id="cardShadow" x="-4%" y="-8%" width="108%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+
+    <!-- Bus gradient -->
+    <linearGradient id="busGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="50%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+
+    <!-- Accent gradients -->
+    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#14B8A6"/>
+    </linearGradient>
+    <linearGradient id="orangeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect width="1200" height="720" rx="16" fill="#FFFFFF"/>
+  <rect width="1200" height="720" rx="16" fill="url(#dotGrid)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="718.5" rx="15.5" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="44" y="40" font-size="11" font-weight="700" letter-spacing="1.6" fill="#2563EB">SYSTEM ARCHITECTURE · V5.1</text>
+  <text x="44" y="68" font-size="22" font-weight="700" fill="#0F172A">Micro850 × FactoryTalk Optix 1.4 五层全栈工控架构</text>
+
+  <!-- Header Pills -->
+  <g transform="translate(812, 34)">
+    <rect x="0" y="0" width="112" height="28" rx="14" fill="#EFF6FF" stroke="#BFDBFE"/>
+    <text x="56" y="18" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1D4ED8">87 CIP Tags</text>
+
+    <rect x="122" y="0" width="114" height="28" rx="14" fill="#ECFDF5" stroke="#A7F3D0"/>
+    <text x="179" y="18" text-anchor="middle" font-size="11.5" font-weight="600" fill="#047857">100% Offline</text>
+
+    <rect x="246" y="0" width="98" height="28" rx="14" fill="#FFF7ED" stroke="#FED7AA"/>
+    <text x="295" y="18" text-anchor="middle" font-size="11.5" font-weight="600" fill="#C2410C">ADR-0012</text>
+  </g>
+
+  <!-- ==================== LAYER 5: WEB / AI / RAG ==================== -->
+  <g transform="translate(40, 92)">
+    <rect width="1120" height="118" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+    <rect x="0" y="0" width="5" height="118" rx="2.5" fill="url(#blueGrad)"/>
+
+    <text x="20" y="25" font-size="12" font-weight="700" fill="#1E40AF">L5 · 离线 Web 智能应用层</text>
+    <text x="178" y="25" font-size="11.5" fill="#64748B">Qt WebEngine · 本地托管 127.0.0.1:8765 · 零外网依赖</text>
+
+    <!-- 4 Cards -->
+    <g transform="translate(20, 38)" filter="url(#cardShadow)">
+      <!-- Card 1 -->
+      <rect x="0" y="0" width="256" height="66" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <circle cx="16" cy="21" r="4" fill="#2563EB"/>
+      <text x="28" y="25" font-size="13" font-weight="700" fill="#0F172A">04 · 3D 数字孪生</text>
+      <text x="16" y="45" font-size="11" fill="#475569">Three.js + Blender GLB · SSE 推流</text>
+      <text x="16" y="59" font-size="10.5" fill="#64748B">安全包络盒 · 幽灵轨迹 · 2,000帧回放</text>
+
+      <!-- Card 2 -->
+      <rect x="274" y="0" width="256" height="66" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <circle cx="290" cy="21" r="4" fill="#0EA5E9"/>
+      <text x="302" y="25" font-size="13" font-weight="700" fill="#0F172A">05 · AI 智能书写</text>
+      <text x="290" y="45" font-size="11" fill="#475569">LLM 多轮流式 + 3,755 汉字笔顺库</text>
+      <text x="290" y="59" font-size="10.5" fill="#64748B">签名板 · .svg / .gcode · 任务队列</text>
+
+      <!-- Card 3 -->
+      <rect x="548" y="0" width="256" height="66" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <circle cx="564" cy="21" r="4" fill="#6366F1"/>
+      <text x="576" y="25" font-size="13" font-weight="700" fill="#0F172A">06 · 多模态 RAG 助手</text>
+      <text x="564" y="45" font-size="11" fill="#475569">BM25 + RRF · 163 切片 + 8 工程图卡</text>
+      <text x="564" y="59" font-size="10.5" fill="#64748B">Live PLC 快照注入 · PDF / MD 热上传</text>
+
+      <!-- Card 4 -->
+      <rect x="822" y="0" width="258" height="66" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <circle cx="838" cy="21" r="4" fill="#0284C7"/>
+      <text x="850" y="25" font-size="13" font-weight="700" fill="#0F172A">07 · 运维中心看板</text>
+      <text x="838" y="45" font-size="11" fill="#475569">报警一键问 RAG · 配方 · 耗材 / OEE</text>
+      <text x="838" y="59" font-size="10.5" fill="#64748B">操作审计日志 · F5 故障注入演练</text>
+    </g>
+  </g>
+
+  <!-- Connector L5 <-> L4 -->
+  <g transform="translate(600, 210)">
+    <line x1="0" y1="2" x2="0" y2="26" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <polygon points="-4,22 4,22 0,28" fill="#64748B"/>
+    <polygon points="-4,6 4,6 0,0" fill="#64748B"/>
+    <rect x="12" y="4" width="248" height="20" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="136" y="18" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569">HTTP / SSE · 同源 Origin 校验 · 窄写白名单</text>
+  </g>
+
+  <!-- ==================== LAYER 4: OPTIX 1.4 NATIVE ==================== -->
+  <g transform="translate(40, 240)">
+    <rect width="1120" height="118" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+    <rect x="0" y="0" width="5" height="118" rx="2.5" fill="url(#emeraldGrad)"/>
+
+    <text x="20" y="25" font-size="12" font-weight="700" fill="#065F46">L4 · FactoryTalk Optix 1.4 原生工业底座与 .NET 6 RuntimeNetLogic</text>
+    <text x="435" y="25" font-size="11.5" fill="#64748B">Model-First · GenerateHMI.cs 单一事实源</text>
+
+    <!-- 3 Cards -->
+    <g transform="translate(20, 38)" filter="url(#cardShadow)">
+      <rect x="0" y="0" width="348" height="66" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <circle cx="16" cy="21" r="4" fill="#059669"/>
+      <text x="28" y="25" font-size="13" font-weight="700" fill="#0F172A">01–03 原生工业组态（1024×600）</text>
+      <text x="16" y="45" font-size="11" fill="#475569">HOLD / 单步 / 空跑 / 倍率 · 三点平面调平</text>
+      <text x="16" y="59" font-size="10.5" fill="#64748B">Z 轴软限位 · 实时 ErrID · DI-19~27 / DO-18 监视</text>
+
+      <rect x="366" y="0" width="348" height="66" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <circle cx="382" cy="21" r="4" fill="#10B981"/>
+      <text x="394" y="25" font-size="13" font-weight="700" fill="#0F172A">Optix 原生工业套件</text>
+      <text x="382" y="45" font-size="11" fill="#475569">8 条 DigitalAlarm · SQLiteStore · DataLogger</text>
+      <text x="382" y="59" font-size="10.5" fill="#64748B">RecipeSchema · OPC UA Server (:4840) · 三级 RBAC</text>
+
+      <rect x="732" y="0" width="348" height="66" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <circle cx="748" cy="21" r="4" fill="#0D9488"/>
+      <text x="760" y="25" font-size="13" font-weight="700" fill="#0F172A">安全闸门与凭据保护（ADR-0007/0012）</text>
+      <text x="748" y="45" font-size="11" fill="#475569">AI 轨迹两阶段原生确认 · WebPlcWrite 三重闸门</text>
+      <text x="748" y="59" font-size="10.5" fill="#64748B">DPAPI API Key 加密 · verify.ps1 静态守卫</text>
+    </g>
+  </g>
+
+  <!-- ==================== LAYER 3: CIP BUS ==================== -->
+  <g transform="translate(40, 378)" filter="url(#cardShadow)">
+    <rect width="1120" height="46" rx="10" fill="url(#busGrad)"/>
+    <text x="24" y="28" font-size="12.5" font-weight="700" fill="#F8FAFC">L3 · EtherNet/IP (CIP) 实时通信总线</text>
+
+    <g transform="translate(300, 10)">
+      <rect x="0" y="0" width="188" height="26" rx="6" fill="#334155"/>
+      <text x="94" y="17" text-anchor="middle" font-size="11" font-weight="600" fill="#E2E8F0">87 CIP Tags (59 HMI_*)</text>
+
+      <rect x="200" y="0" width="230" height="26" rx="6" fill="#334155"/>
+      <text x="315" y="17" text-anchor="middle" font-size="11" font-weight="600" fill="#E2E8F0">1,200 节点 CRC 分片握手通道</text>
+
+      <rect x="442" y="0" width="182" height="26" rx="6" fill="#334155"/>
+      <text x="533" y="17" text-anchor="middle" font-size="11" font-weight="600" fill="#E2E8F0">1500ms 心跳看门狗</text>
+
+      <rect x="636" y="0" width="160" height="26" rx="6" fill="#334155"/>
+      <text x="716" y="17" text-anchor="middle" font-size="11" font-weight="600" fill="#E2E8F0">ActPos / ErrID 实测</text>
+    </g>
+  </g>
+
+  <!-- ==================== LAYER 2: MICRO850 PLC ==================== -->
+  <g transform="translate(40, 444)">
+    <rect width="1120" height="114" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+    <rect x="0" y="0" width="5" height="114" rx="2.5" fill="url(#orangeGrad)"/>
+
+    <text x="20" y="25" font-size="12" font-weight="700" fill="#9A3412">L2 · Rockwell Micro850 实时控制层 (2080-LC50-48QBB)</text>
+    <text x="366" y="25" font-size="11.5" fill="#64748B">ADR-0001 三 POU 零冲突共生 · CCW v12+ ST/LD</text>
+
+    <!-- 3 Cards -->
+    <g transform="translate(20, 38)" filter="url(#cardShadow)">
+      <rect x="0" y="0" width="320" height="62" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <text x="16" y="24" font-size="13" font-weight="700" fill="#0F172A">Main (LD · 9 梯级)</text>
+      <rect x="242" y="10" width="64" height="20" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="274" y="24" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">零修改</text>
+      <text x="16" y="47" font-size="11" fill="#475569">MC_Power / Reset / Home / Stop / MoveAbsolute</text>
+
+      <rect x="338" y="0" width="320" height="62" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <text x="354" y="24" font-size="13" font-weight="700" fill="#0F172A">Action (LD · 41 梯级)</text>
+      <rect x="580" y="10" width="64" height="20" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="612" y="24" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">零修改</text>
+      <text x="354" y="47" font-size="11" fill="#475569">公共分级上电置零 · 原有“中”字作业状态机</text>
+
+      <rect x="676" y="0" width="404" height="62" rx="8" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.4"/>
+      <text x="692" y="24" font-size="13" font-weight="700" fill="#9A3412">Draw_HNUST (ST · V5 核心引擎)</text>
+      <rect x="992" y="10" width="74" height="20" rx="10" fill="#FFF7ED" stroke="#FDBA74"/>
+      <text x="1029" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#C2410C">V5 升级</text>
+      <text x="692" y="47" font-size="11" fill="#475569">3×单点 TON · 斜线速度比插补 · 软限位 · 三点调平 · 分片续传</text>
+    </g>
+  </g>
+
+  <!-- Connector L2 <-> L1 -->
+  <g transform="translate(600, 558)">
+    <line x1="0" y1="2" x2="0" y2="24" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <polygon points="-4,20 4,20 0,26" fill="#64748B"/>
+    <polygon points="-4,6 4,6 0,0" fill="#64748B"/>
+    <rect x="12" y="3" width="214" height="20" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="119" y="17" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569">24V DC 数字量 I/O · 高速 PTO 脉冲</text>
+  </g>
+
+  <!-- ==================== LAYER 1: HARDWARE & CAD ==================== -->
+  <g transform="translate(40, 586)">
+    <rect width="1120" height="106" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+    <rect x="0" y="0" width="5" height="106" rx="2.5" fill="#475569"/>
+
+    <text x="20" y="24" font-size="12" font-weight="700" fill="#334155">L1 · 电气硬件与三轴执行机构</text>
+    <text x="202" y="24" font-size="11.5" fill="#64748B">5 页 AutoCAD 电气原理图归档 (IEC 81346 标准代号)</text>
+
+    <g transform="translate(20, 36)" filter="url(#cardShadow)">
+      <rect x="0" y="0" width="256" height="56" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <text x="16" y="23" font-size="12.5" font-weight="700" fill="#0F172A">电源与硬线急停回路</text>
+      <text x="16" y="42" font-size="11" fill="#475569">AC220V→DC24V 分路 · 急停硬切</text>
+
+      <rect x="274" y="0" width="256" height="56" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <text x="290" y="23" font-size="12.5" font-weight="700" fill="#0F172A">物理柜门 I/O 端子</text>
+      <text x="290" y="42" font-size="11" fill="#475569">DI-19~27 · DO-18 · DI-00~05 预留</text>
+
+      <rect x="548" y="0" width="256" height="56" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <text x="564" y="23" font-size="12.5" font-weight="700" fill="#0F172A">三轴高速 PTO 驱动</text>
+      <text x="564" y="42" font-size="11" fill="#475569">DO-00~05 PUL/DIR (2kΩ 限流)</text>
+
+      <rect x="822" y="0" width="258" height="56" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <text x="838" y="23" font-size="12.5" font-weight="700" fill="#0F172A">4mm 导程十字滑台</text>
+      <text x="838" y="42" font-size="11" fill="#475569">X/Y 驮纸台 + Z 轴弹性笔夹</text>
+    </g>
+  </g>
+</svg>
